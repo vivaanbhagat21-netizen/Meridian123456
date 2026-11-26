@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172235">
+  <title>Take a focus moment — Meridian</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; background: #f4f6fb; color: #172235; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; }
+    main { width: min(440px, 100%); padding: 34px; border: 1px solid #dfe5ed; border-radius: 22px; background: #fff; text-align: center; box-shadow: 0 18px 50px #17223512; }
+    .mark { display: grid; width: 48px; height: 48px; margin: auto; place-items: center; border-radius: 16px; background: #e8eef8; color: #38547a; font-size: 28px; }
+    h1 { margin: 20px 0 10px; font-size: 24px; letter-spacing: -.6px; }
+    p { color: #657187; font-size: 14px; line-height: 1.65; }
+    strong { color: #172235; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">◷</div>
+    <h1>A small pause, on purpose.</h1>
+    <p><strong id="blocked-site">This website</strong> is on your focus block list. Switch to Meridian and pause or finish your focus timer to continue browsing.</p>
+  </main>
+  <script>
+    const site = new URLSearchParams(location.search).get("site");
+    if (site) document.querySelector("#blocked-site").textContent = site;
+  </script>
+</body>
+</html>

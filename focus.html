@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172235">
+  <title>Focus — Meridian</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; background: #172235; color: #edf2fb; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 28px; background: radial-gradient(circle at 50% 20%, #263b5b 0, #172235 55%); }
+    main { width: min(360px, 100%); text-align: center; }
+    .brand { display: flex; justify-content: center; align-items: center; gap: 9px; color: #c9d8f1; font-weight: 700; letter-spacing: -.3px; }
+    .brand-mark { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 10px; background: #6f94c7; color: white; }
+    .brand-mark svg { width: 17px; }
+    .label { margin-top: 37px; color: #a9bad4; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
+    .ring { --progress: 0%; display: grid; width: 244px; height: 244px; margin: 18px auto; place-items: center; border-radius: 50%; background: conic-gradient(#a9c5ed var(--progress), #34445c 0); }
+    .reading { display: grid; width: 224px; height: 224px; align-content: center; justify-items: center; border-radius: 50%; background: #1b2b42; }
+    #time { font-size: clamp(46px, 15vw, 61px); font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -3px; }
+    #note { margin-top: 8px; color: #afbdd1; font-size: 12px; }
+    .modes { display: flex; justify-content: center; gap: 6px; }
+    button { border: 1px solid #40516b; border-radius: 10px; padding: 9px 12px; background: #22334b; color: #d7e2f2; font: inherit; font-size: 11px; cursor: pointer; }
+    button:hover, button.active { border-color: #9db8e2; background: #304663; }
+    .controls { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+    #toggle { min-width: 133px; border: 0; background: #7699c8; color: #101c2c; font-weight: 700; }
+    #toggle:hover { background: #a8c3e9; }
+    #reset { width: 40px; }
+    #hint { margin-top: 17px; color: #8d9eb7; font-size: 10px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/></svg></span> meridian focus</div>
+    <div class="label" id="caption">Focus time</div>
+    <div class="ring" id="ring"><div class="reading"><strong id="time">25:00</strong><span id="note">A quiet moment, just for you.</span></div></div>
+    <div class="modes" role="group" aria-label="Timer mode">
+      <button data-mode="pomodoro">Pomodoro</button>
+      <button data-mode="stopwatch">Stopwatch</button>
+      <button data-mode="timer">Timer</button>
+    </div>
+    <div class="controls"><button id="toggle">Start focus</button><button id="reset" aria-label="Reset timer">↺</button></div>
+    <p id="hint">25 min focus · 5 min rest</p>
+  </main>
+  <script>
+    const channel = new BroadcastChannel("meridian-focus");
+    let timerState = { mode: "pomodoro", remaining: 1500, duration: 1500, elapsed: 0, running: false, complete: false, onBreak: false };
+    const format = seconds => {
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const remainder = seconds % 60;
+      return hours ? `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}` : `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+    };
+    function render() {
+      const reading = timerState.mode === "stopwatch" ? timerState.elapsed : timerState.remaining;
+      const percent = timerState.mode === "stopwatch" ? (timerState.elapsed % 60) / 60 * 100 : timerState.duration ? (1 - timerState.remaining / timerState.duration) * 100 : 0;
+      document.querySelector("#time").textContent = timerState.complete ? "00:00" : format(reading);
+      document.querySelector("#ring").style.setProperty("--progress", `${Math.min(100, percent)}%`);
+      document.querySelector("#caption").textContent = timerState.onBreak ? "Rest time" : timerState.mode === "stopwatch" ? "Time elapsed" : "Focus time";
+      document.querySelector("#note").textContent = timerState.onBreak ? "Rest is part of the work." : timerState.mode === "stopwatch" ? "Notice where your time goes." : "A quiet moment, just for you.";
+      document.querySelector("#hint").textContent = timerState.mode === "pomodoro" ? "25 min focus · 5 min rest" : timerState.mode === "stopwatch" ? "No rush. Stop whenever you need." : `${format(timerState.duration)} custom timer`;
+      document.querySelector("#toggle").textContent = timerState.running ? "Pause session" : timerState.complete ? "Start again" : timerState.onBreak ? "Start break" : "Start focus";
+      document.querySelectorAll("[data-mode]").forEach(button => button.classList.toggle("active", button.dataset.mode === timerState.mode));
+    }
+    channel.addEventListener("message", event => {
+      if (event.data?.type === "state" && event.data.state) {
+        timerState = event.data.state;
+        render();
+      }
+    });
+    channel.postMessage({ type: "request-state" });
+    document.querySelector("#toggle").addEventListener("click", () => channel.postMessage({ type: "command", action: "toggle" }));
+    document.querySelector("#reset").addEventListener("click", () => channel.postMessage({ type: "command", action: "reset" }));
+    document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => channel.postMessage({ type: "command", action: "mode", mode: button.dataset.mode })));
+    render();
+  </script>
+</body>
+</html>

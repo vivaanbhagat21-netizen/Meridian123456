@@ -1,0 +1,2072 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <title>Meridian — your student workspace</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f6fb;
+      --surface: #fff;
+      --surface-soft: #edf1f8;
+      --ink: #1d2b42;
+      --muted: #7a879b;
+      --line: #e5eaf2;
+      --green: #466b9f;
+      --green-dark: #294b79;
+      --green-pale: #e8eef8;
+      --lime: #d4e0f3;
+      --peach: #f3ddd1;
+      --lavender: #e9e5f4;
+      --yellow: #f3edda;
+      --shadow: 0 16px 50px rgba(33, 54, 86, .08);
+      --radius: 20px;
+      --font-body: "Aptos", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --font-display: "Aptos Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      font-family: var(--font-body);
+    }
+
+    [data-theme="night"] {
+      color-scheme: dark;
+      --paper: #172235;
+      --surface: #202e44;
+      --surface-soft: #2a3a53;
+      --ink: #edf2fb;
+      --muted: #a2b0c5;
+      --line: #35445a;
+      --green: #9db8e2;
+      --green-dark: #d6e4fa;
+      --green-pale: #2e405b;
+      --lime: #788fae;
+      --peach: #5b4239;
+      --lavender: #423c54;
+      --yellow: #4a4530;
+      --shadow: 0 16px 50px rgba(0, 0, 0, .2);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); transition: background .2s, color .2s; }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; max-width: 1680px; margin: auto; }
+    .sidebar { display: flex; flex-direction: column; padding: 29px 19px 22px; border-right: 1px solid var(--line); min-height: 100vh; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; text-decoration: none; color: var(--ink); }
+    .brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 12px; color: white; background: var(--green); }
+    .brand-mark svg { width: 20px; }
+    .brand-name { font: 800 20px var(--font-display); letter-spacing: -.8px; }
+    .brand-name span { color: var(--green); }
+    .workspace-label { margin: 39px 11px 11px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+    .nav { display: grid; gap: 5px; }
+    .nav-link { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); text-align: left; font-size: 13px; font-weight: 600; cursor: pointer; transition: .18s; }
+    .nav-link:hover, .nav-link.active { background: var(--green-pale); color: var(--green-dark); }
+    .nav-link svg { width: 17px; height: 17px; flex: none; }
+    .nav-count { margin-left: auto; padding: 2px 7px; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: 10px; }
+    .sidebar-spacer { flex: 1; min-height: 30px; }
+    .focus-note { padding: 17px; margin: 15px 0 20px; border-radius: 16px; background: var(--green-pale); }
+    .focus-note .note-spark { color: var(--green); font-size: 17px; }
+    .focus-note h3 { margin: 10px 0 5px; font: 700 13px var(--font-display); }
+    .focus-note p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .profile { display: flex; align-items: center; gap: 10px; padding: 14px 6px 0; border-top: 1px solid var(--line); }
+    .avatar { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--peach); color: #875e4c; font-size: 12px; font-weight: 700; }
+    .profile-name { font-size: 12px; font-weight: 700; }
+    .profile-caption { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .main { padding: 0 40px 50px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 78px; border-bottom: 1px solid var(--line); }
+    .breadcrumbs { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12px; }
+    .breadcrumbs strong { color: var(--ink); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-button { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); cursor: pointer; transition: .18s; }
+    .icon-button:hover { color: var(--green-dark); border-color: var(--green); }
+    .icon-button svg { width: 17px; height: 17px; }
+    .date-pill { padding: 10px 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--muted); font-size: 11px; }
+    .content { width: min(1050px, 100%); margin: 32px auto 0; }
+    .page-content { width: min(1050px, 100%); margin: 32px auto 0; }
+    [hidden] { display: none !important; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 24px; }
+    .page-heading h1 { margin: 7px 0 5px; }
+    .page-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+    .page-stack { display: grid; gap: 18px; min-width: 0; }
+    .page-card { padding: 21px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .page-card + .page-card { margin-top: 16px; }
+    .page-card h2 { margin: 0; font: 700 15px var(--font-display); letter-spacing: -.3px; }
+    .page-card p { color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .page-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-chip { padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; }
+    .filter-chip.active { border-color: var(--green); background: var(--green-pale); color: var(--green-dark); }
+    .task-list.large { gap: 3px; }
+    .task-list.large .task-row { padding: 13px 10px; margin: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+    .task-list.large .task-name { font-size: 12px; }
+    .task-list.large .task-meta { font-size: 10px; }
+    .task-list.large .tag { font-size: 10px; }
+    .calendar-controls { display: flex; align-items: center; gap: 8px; }
+    .calendar-month { min-width: 155px; text-align: center; font: 700 15px var(--font-display); }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .calendar-weekday { padding: 9px 3px; color: var(--muted); text-align: center; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+    .calendar-cell { display: flex; flex-direction: column; min-height: 86px; padding: 7px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; }
+    .calendar-cell:hover { border-color: var(--green); background: var(--surface-soft); }
+    .calendar-cell.outside { opacity: .43; }
+    .calendar-cell.is-today { border-color: var(--green); background: var(--green-pale); }
+    .calendar-day-number { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; font-size: 10px; }
+    .calendar-cell.is-today .calendar-day-number { background: var(--green); color: white; }
+    .calendar-item { overflow: hidden; margin-top: 4px; padding: 3px 4px; border-radius: 4px; background: var(--lavender); color: var(--ink); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+    .calendar-item.high { background: var(--peach); }
+    .calendar-selection { margin-top: 15px; }
+    .focus-presets { display: flex; flex-wrap: wrap; gap: 7px; margin: 13px 0; }
+    .preset-button { padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 10px; cursor: pointer; }
+    .preset-button:hover, .preset-button.active { border-color: var(--green); background: var(--green-pale); color: var(--green-dark); }
+    .focus-subject { width: 100%; margin-top: 12px; }
+    .focus-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 17px; }
+    .focus-stat { padding: 13px; border: 1px solid var(--line); border-radius: 12px; }
+    .focus-stat strong { display: block; font: 700 19px var(--font-display); }
+    .focus-stat span { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .revision-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, .75fr); gap: 18px; align-items: start; }
+    .revision-layout .drop-zone { margin-top: 14px; }
+    .revision-layout .file-list { margin-top: 10px; }
+    .study-locator { margin-bottom: 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); }
+    .study-locator-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .study-locator-title { margin: 0; font: 700 14px var(--font-display); }
+    .study-locator-copy { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .locator-topic { width: min(250px, 44%); min-width: 150px; }
+    .locator-links { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .locator-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-soft); color: var(--green-dark); font-size: 10px; font-weight: 650; text-decoration: none; }
+    .locator-link:hover { border-color: var(--green); background: var(--green-pale); }
+    .locator-link.internal { background: var(--surface); color: var(--muted); }
+    .locator-custom { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .locator-custom summary { color: var(--muted); font-size: 10px; font-weight: 650; cursor: pointer; }
+    .locator-resource-form { display: grid; grid-template-columns: minmax(100px, .7fr) minmax(160px, 1.3fr) auto; align-items: end; gap: 8px; margin-top: 10px; }
+    .locator-resource-form .field { font-size: 9px; }
+    .locator-resource-form input { padding: 9px 10px; font-size: 10px; }
+    .locator-resource-form .add-button { padding: 9px 12px; font-size: 10px; }
+    .locator-saved { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+    .locator-saved-item { display: inline-flex; align-items: center; gap: 4px; }
+    .locator-remove { padding: 4px 6px; border: 0; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+    .locator-remove:hover { color: #a34a43; }
+    .pathway-panel { margin-bottom: 20px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+    .pathway-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 21px 23px 17px; border-bottom: 1px solid var(--line); }
+    .pathway-heading h2 { margin: 5px 0 5px; font: 700 20px var(--font-display); letter-spacing: -.5px; }
+    .pathway-heading p { max-width: 640px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .pathway-subject { flex: none; color: var(--green-dark); font-size: 10px; font-weight: 700; }
+    .pathway-empty { padding: 19px 23px 22px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .pathway-topics { display: grid; gap: 0; }
+    .pathway-topic { padding: 18px 23px 20px; border-bottom: 1px solid var(--line); }
+    .pathway-topic:last-child { border-bottom: 0; }
+    .pathway-topic-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .pathway-topic h3 { margin: 0; font: 700 13px var(--font-display); }
+    .pathway-topic-count { color: var(--muted); font-size: 9px; }
+    .pathway-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+    .pathway-step { min-width: 0; padding: 11px 11px 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+    .pathway-step.done { border-color: var(--green); background: var(--green-pale); }
+    .pathway-step-top { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+    .pathway-step input { width: 14px; height: 14px; flex: none; margin: 0; accent-color: var(--green); cursor: pointer; }
+    .pathway-step-label { color: var(--muted); font-size: 8px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+    .pathway-step strong { display: block; font-size: 10px; }
+    .pathway-step p { margin: 5px 0 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
+    .pathway-footnote { margin: 0; padding: 12px 23px; border-top: 1px solid var(--line); background: var(--surface-soft); color: var(--muted); font-size: 9px; line-height: 1.6; }
+    .course-overview { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 19px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+    .course-overview h2 { margin: 5px 0; font: 700 20px var(--font-display); letter-spacing: -.5px; }
+    .course-overview p { max-width: 650px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
+    .course-overview .course-subject { flex: none; padding: 8px 11px; border-radius: 9px; background: var(--green-pale); color: var(--green-dark); font-size: 10px; font-weight: 700; }
+    .course-progress { margin: 0 0 17px; padding: 15px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .course-progress-head { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 10px; }
+    .course-progress-head strong { color: var(--ink); }
+    .course-progress-track { height: 5px; margin-top: 10px; overflow: hidden; border-radius: 5px; background: var(--line); }
+    .course-progress-fill { height: 100%; border-radius: inherit; background: var(--green); transition: width .2s; }
+    .course-lesson { margin-top: 15px; overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); }
+    .course-lesson-head { display: flex; justify-content: space-between; gap: 14px; padding: 18px 22px; border-bottom: 1px solid var(--line); background: var(--surface-soft); }
+    .course-lesson-head h2 { margin: 0; font: 700 16px var(--font-display); }
+    .course-lesson-head span { color: var(--muted); font-size: 9px; }
+    .course-article { padding: 20px 24px 23px; }
+    .course-prose { max-width: 780px; color: var(--ink); font-size: 12px; line-height: 1.85; }
+    .course-prose h2, .course-prose h3 { margin: 22px 0 8px; font-family: var(--font-display); line-height: 1.35; }
+    .course-prose h2 { font-size: 16px; }
+    .course-prose h3 { font-size: 13px; }
+    .course-prose p { margin: 8px 0 13px; }
+    .course-prose ul, .course-prose ol { padding-left: 22px; }
+    .course-prose li { margin: 5px 0; }
+    .course-exercises { padding: 19px 22px 22px; border-top: 1px solid var(--line); }
+    .course-exercises h3 { margin: 0 0 12px; font: 700 13px var(--font-display); }
+    .course-exercise { padding: 13px 14px; margin-top: 9px; border: 1px solid var(--line); border-radius: 11px; }
+    .course-exercise p { margin: 4px 0; color: var(--ink); font-size: 11px; line-height: 1.65; }
+    .course-exercise .course-exercise-meta { color: var(--muted); font-size: 9px; }
+    .course-exercise details { margin-top: 9px; color: var(--green-dark); font-size: 10px; }
+    .course-exercise summary { cursor: pointer; font-weight: 650; }
+    .course-exercise .course-prose { padding-top: 7px; color: var(--muted); font-size: 10px; }
+    .course-assessment { margin-top: 22px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+    .course-assessment-head { padding: 21px 23px; border-bottom: 1px solid var(--line); background: var(--green-pale); }
+    .course-assessment-head h2 { margin: 4px 0 6px; font: 700 18px var(--font-display); }
+    .course-assessment-head p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .course-assessment-body { padding: 19px 23px 23px; }
+    .course-question { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .course-question:last-child { border-bottom: 0; }
+    .course-question h3 { margin: 0 0 5px; font: 700 11px var(--font-display); }
+    .course-question p { margin: 0; color: var(--ink); font-size: 11px; line-height: 1.7; }
+    .course-answer-guide { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .course-status { min-height: 17px; margin: 12px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .topic-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+    .topic-chip { padding: 5px 8px; border-radius: 7px; background: var(--green-pale); color: var(--green-dark); font-size: 9px; }
+    .insight-number { margin-top: 12px; font: 700 32px var(--font-display); letter-spacing: -1px; }
+    .chart { display: flex; align-items: flex-end; gap: 9px; height: 155px; padding: 17px 5px 0; border-bottom: 1px solid var(--line); }
+    .chart-column { display: grid; flex: 1; justify-items: center; align-content: end; gap: 7px; height: 100%; }
+    .chart-bar { width: min(30px, 76%); min-height: 4px; border-radius: 6px 6px 2px 2px; background: var(--green); transition: height .2s; }
+    .chart-day { padding-bottom: 7px; color: var(--muted); font-size: 9px; }
+    .task-insight-row { display: flex; align-items: center; gap: 10px; margin: 14px 0; }
+    .insight-meter { height: 7px; flex: 1; overflow: hidden; border-radius: 99px; background: var(--surface-soft); }
+    .insight-meter i { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+    .insight-name { width: 90px; color: var(--muted); font-size: 10px; }
+    .insight-count { width: 28px; color: var(--ink); text-align: right; font-size: 10px; font-weight: 700; }
+    .notice-card { padding: 13px 15px; border-radius: 12px; background: var(--green-pale); color: var(--green-dark); font-size: 10px; line-height: 1.6; }
+    .mobile-nav { overflow-x: auto; }
+    .mobile-nav .nav-link { flex: 0 0 62px; }
+    .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 21px; }
+    .quick-card { display: flex; align-items: flex-start; gap: 14px; min-height: 122px; padding: 20px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); text-align: left; cursor: pointer; transition: .18s; }
+    .quick-card:hover { border-color: var(--green); background: var(--surface-soft); transform: translateY(-2px); }
+    .quick-icon { display: grid; place-items: center; width: 39px; height: 39px; flex: none; border-radius: 12px; background: var(--green-pale); color: var(--green); }
+    .quick-icon svg { width: 18px; height: 18px; }
+    .quick-card h2 { margin: 2px 0 5px; font: 700 14px var(--font-display); }
+    .quick-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .quick-arrow { margin: 1px 0 0 auto; color: var(--green); font-size: 15px; }
+    .greeting-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+    .eyebrow { color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 1.55px; text-transform: uppercase; }
+    h1 { margin: 7px 0 5px; font: 600 clamp(26px, 3vw, 35px) var(--font-display); letter-spacing: -1.5px; }
+    .intro { margin: 0; color: var(--muted); font-size: 13px; }
+    .add-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 15px; border: 0; border-radius: 11px; background: var(--green); color: white; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 5px 15px rgba(70, 111, 82, .15); transition: .18s; white-space: nowrap; }
+    .add-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .add-button svg { width: 15px; }
+    .hero { display: grid; grid-template-columns: 1.13fr .87fr; min-height: 220px; overflow: hidden; border-radius: var(--radius); background: var(--green-pale); }
+    .hero-copy { position: relative; z-index: 1; align-self: center; padding: 31px 36px; }
+    .hero-kicker { color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; }
+    .hero h2 { max-width: 360px; margin: 10px 0 9px; font: 600 clamp(21px, 2.5vw, 29px) var(--font-display); line-height: 1.24; letter-spacing: -1.1px; }
+    .hero h2 em { color: var(--green); font-weight: 500; }
+    .hero-copy p { margin: 0 0 20px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .hero-link { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--green-dark); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .hero-link svg { width: 14px; }
+    .hero-art { position: relative; display: grid; place-items: center; overflow: hidden; }
+    .orbit { position: absolute; width: 260px; height: 260px; border: 1px solid rgba(88, 125, 104, .2); border-radius: 50%; }
+    .orbit::before, .orbit::after { position: absolute; content: ""; border: 1px solid rgba(88, 125, 104, .16); border-radius: 50%; }
+    .orbit::before { inset: 20px; }
+    .orbit::after { inset: 42px; }
+    .sun { position: relative; z-index: 1; display: grid; place-items: center; width: 126px; height: 126px; border-radius: 50%; background: var(--lime); color: var(--green-dark); box-shadow: 0 15px 40px rgba(76, 105, 74, .11); }
+    .sun svg { width: 63px; height: 63px; }
+    .orbit-dot { position: absolute; z-index: 2; top: 24%; right: 24%; width: 13px; height: 13px; border: 3px solid var(--green-pale); border-radius: 50%; background: var(--green); }
+    .orbit-dot.dot-two { top: auto; right: auto; bottom: 21%; left: 25%; width: 9px; height: 9px; border: 2px solid var(--green-pale); background: #d4a48a; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin: 17px 0 22px; }
+    .stat { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+    .stat-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 11px; background: var(--green-pale); color: var(--green); }
+    .stat-icon.peach { background: var(--peach); color: #a97659; }
+    .stat-icon.lavender { background: var(--lavender); color: #82749f; }
+    .stat-icon svg { width: 17px; height: 17px; }
+    .stat-label { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .stat-value { margin-top: 3px; font: 700 18px var(--font-display); letter-spacing: -.5px; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, .8fr); gap: 18px; align-items: start; }
+    .column { display: grid; gap: 18px; min-width: 0; }
+    .card { min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; }
+    .card-title { margin: 0; font: 700 14px var(--font-display); letter-spacing: -.25px; }
+    .card-subtitle { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .text-button { padding: 5px 0; border: 0; background: none; color: var(--green); font-size: 10px; font-weight: 700; cursor: pointer; }
+    .task-list { display: grid; gap: 5px; }
+    .task-row { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 10px 8px; margin: 0 -8px; border-radius: 11px; transition: background .16s; }
+    .task-row:hover { background: var(--surface-soft); }
+    .task-check { display: grid; place-items: center; width: 18px; height: 18px; flex: none; border: 1.5px solid #cbd4cb; border-radius: 6px; background: transparent; color: white; cursor: pointer; }
+    .task-check svg { width: 12px; display: none; }
+    .task-row.done .task-check { border-color: var(--green); background: var(--green); }
+    .task-row.done .task-check svg { display: block; }
+    .task-main { min-width: 0; flex: 1; }
+    .task-name { overflow: hidden; color: var(--ink); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .task-row.done .task-name { color: var(--muted); text-decoration: line-through; }
+    .task-meta { display: flex; align-items: center; gap: 6px; margin-top: 5px; color: var(--muted); font-size: 9px; }
+    .subject-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .subject-dot.math { background: #cd987e; }
+    .subject-dot.english { background: #9b8cb9; }
+    .subject-dot.science { background: #82a7a5; }
+    .tag { flex: none; padding: 4px 7px; border-radius: 99px; font-size: 9px; font-weight: 600; }
+    .tag-high { background: var(--peach); color: #966a54; }
+    .tag-medium { background: var(--yellow); color: #93804c; }
+    .tag-low { background: var(--green-pale); color: var(--green); }
+    .empty-state { padding: 22px 10px; color: var(--muted); text-align: center; font-size: 11px; }
+    .timer-card { padding: 20px; text-align: center; }
+    .timer-card .card-head { text-align: left; }
+    .timer-modes { display: flex; justify-content: center; gap: 5px; padding: 4px; border-radius: 10px; background: var(--surface-soft); }
+    .mode-button { flex: 1; padding: 7px 5px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 9px; font-weight: 600; cursor: pointer; }
+    .mode-button.active { background: var(--surface); color: var(--green-dark); box-shadow: 0 2px 6px rgba(31, 51, 35, .07); }
+    .timer-ring { position: relative; display: grid; place-items: center; width: 154px; height: 154px; margin: 18px auto 15px; border-radius: 50%; background: conic-gradient(var(--green) var(--progress, 0%), var(--surface-soft) 0); }
+    .timer-ring::before { position: absolute; inset: 6px; border-radius: 50%; background: var(--surface); content: ""; }
+    .timer-reading { position: relative; z-index: 1; font: 600 37px var(--font-display); letter-spacing: -1.6px; }
+    .timer-caption { position: relative; z-index: 1; margin-top: -26px; color: var(--muted); font-size: 9px; }
+    .timer-controls { display: flex; justify-content: center; gap: 9px; }
+    .timer-start { min-width: 105px; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .timer-reset { display: grid; place-items: center; width: 37px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); cursor: pointer; }
+    .timer-reset svg { width: 15px; }
+    .timer-hint { margin: 12px 0 0; color: var(--muted); font-size: 9px; }
+    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .day { display: grid; justify-items: center; gap: 7px; padding: 9px 2px; border-radius: 10px; color: var(--muted); font-size: 9px; }
+    .day-date { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; color: var(--ink); font-size: 10px; font-weight: 600; }
+    .day.today .day-date { background: var(--green); color: white; }
+    .day-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--green); }
+    .day:not(.has-event) .day-dot { opacity: 0; }
+    .calendar-events { display: grid; gap: 9px; margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--line); }
+    #dashboard-events { display: grid; gap: 9px; }
+    .event { display: flex; align-items: flex-start; gap: 9px; }
+    .event-time { width: 39px; padding-top: 1px; color: var(--muted); font-size: 9px; }
+    .event-mark { width: 3px; min-height: 26px; border-radius: 5px; background: var(--green); }
+    .event-mark.peach { background: #d7a58d; }
+    .event-name { font-size: 10px; font-weight: 600; }
+    .event-sub { margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .revision-card { position: relative; overflow: hidden; background: var(--lavender); border-color: transparent; }
+    .revision-card::after { position: absolute; top: -31px; right: -25px; width: 98px; height: 98px; border: 1px solid rgba(125, 109, 157, .2); border-radius: 50%; box-shadow: 0 0 0 15px rgba(125, 109, 157, .05), 0 0 0 31px rgba(125, 109, 157, .04); content: ""; }
+    .revision-card .card-title { position: relative; z-index: 1; max-width: 170px; font-size: 13px; }
+    .revision-card .card-subtitle { position: relative; z-index: 1; max-width: 195px; line-height: 1.6; }
+    .revision-card .text-button { position: relative; z-index: 1; margin-top: 12px; color: #74658e; }
+    .privacy-line { display: flex; align-items: flex-start; gap: 9px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .privacy-line svg { width: 15px; flex: none; color: var(--green); }
+    .privacy-copy { color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .privacy-copy strong { color: var(--ink); font-weight: 600; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 12; padding: 12px 17px; border-radius: 12px; background: var(--ink); color: var(--paper); font-size: 12px; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(25, 36, 29, .45); backdrop-filter: blur(5px); }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(470px, 100%); max-height: min(750px, 90vh); overflow: auto; padding: 25px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); animation: rise .2s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; margin-bottom: 19px; }
+    .modal-head h2 { margin: 0; font: 700 19px var(--font-display); letter-spacing: -.5px; }
+    .modal-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .close-button { display: grid; place-items: center; width: 31px; height: 31px; flex: none; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); cursor: pointer; }
+    .close-button svg { width: 14px; }
+    .form-grid { display: grid; gap: 13px; }
+    .field { display: grid; gap: 6px; color: var(--muted); font-size: 10px; font-weight: 600; }
+    .field input, .field select, .field textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; outline: 0; background: var(--surface); color: var(--ink); font-size: 12px; }
+    .field textarea { resize: vertical; line-height: 1.6; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--green); }
+    .form-submit { width: 100%; margin-top: 4px; }
+    .drop-zone { display: grid; justify-items: center; gap: 8px; padding: 23px 15px; border: 1px dashed #b6c1b6; border-radius: 13px; background: var(--surface-soft); color: var(--muted); text-align: center; cursor: pointer; }
+    .drop-zone svg { width: 24px; color: var(--green); }
+    .drop-zone strong { color: var(--ink); font-size: 11px; }
+    .drop-zone span { font-size: 9px; }
+    .file-input { display: none; }
+    .file-list { display: grid; gap: 6px; max-height: 112px; overflow: auto; }
+    .file-chip { display: flex; align-items: center; gap: 7px; padding: 7px 9px; border-radius: 8px; background: var(--surface-soft); color: var(--muted); font-size: 10px; }
+    .file-chip svg { width: 13px; flex: none; color: var(--green); }
+    .file-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .field-help { margin: -5px 0 2px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .mobile-nav { display: none; }
+    .welcome-screen { min-height: 100vh; padding: 22px clamp(20px, 6vw, 88px) 50px; background: radial-gradient(ellipse at 86% 20%, #e8eef8 0, transparent 31%), var(--paper); }
+    .welcome-topbar { display: flex; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; }
+    .welcome-topbar .brand { padding: 0; }
+    .welcome-actions { display: flex; align-items: center; gap: 10px; }
+    .welcome-content { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(320px, .75fr); align-items: center; gap: clamp(32px, 7vw, 90px); width: min(1120px, 100%); margin: clamp(55px, 10vh, 105px) auto 0; }
+    .welcome-copy { max-width: 630px; }
+    .welcome-copy .eyebrow { color: var(--green-dark); }
+    .welcome-copy h1 { max-width: 610px; margin: 15px 0; font: 700 clamp(42px, 6vw, 70px)/1.04 var(--font-display); letter-spacing: -3.2px; }
+    .welcome-copy h1 em { color: var(--green); font-weight: 500; }
+    .welcome-copy > p { max-width: 540px; color: var(--muted); font-size: 15px; line-height: 1.75; }
+    .welcome-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 25px; }
+    .welcome-primary { padding: 13px 18px; border: 0; border-radius: 12px; background: var(--green-dark); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .welcome-primary:hover { filter: brightness(1.12); }
+    .welcome-secondary { padding: 12px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 650; cursor: pointer; }
+    .welcome-reassurance { margin-top: 13px; color: var(--muted); font-size: 10px; }
+    .welcome-preview { padding: 23px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); transform: rotate(1deg); }
+    .preview-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .preview-date { color: var(--ink); font-size: 12px; font-weight: 700; }
+    .preview-greeting { margin: 20px 0 3px; font: 700 20px var(--font-display); letter-spacing: -.5px; }
+    .preview-subtitle { margin: 0 0 17px; color: var(--muted); font-size: 10px; }
+    .preview-task { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 10px; }
+    .preview-check { display: grid; width: 16px; height: 16px; place-items: center; border: 1px solid #aebbd0; border-radius: 6px; color: var(--green-dark); }
+    .preview-task span:last-child { margin-left: auto; color: var(--muted); font-size: 9px; }
+    .preview-focus { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 14px; border-radius: 14px; background: var(--green-pale); }
+    .preview-focus-icon { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 11px; background: var(--green); color: white; font-size: 15px; }
+    .preview-focus strong { display: block; font-size: 10px; }
+    .preview-focus span { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .welcome-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: min(1120px, 100%); margin: 70px auto 0; }
+    .welcome-feature { padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255,255,255,.62); }
+    .welcome-feature strong { display: block; margin-bottom: 6px; font-size: 11px; }
+    .welcome-feature p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .welcome-privacy { max-width: 1120px; margin: 20px auto 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+    .tutorial-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(16, 29, 48, .55); backdrop-filter: blur(7px); }
+    .tutorial-card { width: min(500px, 100%); padding: 27px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
+    .tutorial-progress { display: flex; gap: 6px; margin-bottom: 23px; }
+    .tutorial-progress span { height: 4px; flex: 1; border-radius: 5px; background: var(--line); }
+    .tutorial-progress span.active { background: var(--green); }
+    .tutorial-card h2 { margin: 7px 0 9px; font: 700 25px var(--font-display); letter-spacing: -.7px; }
+    .tutorial-card p { color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .tutorial-note { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--green-pale); color: var(--green-dark); font-size: 10px; line-height: 1.6; }
+    .tutorial-controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 22px; }
+    .tutorial-buttons { display: flex; gap: 8px; }
+
+    @media (max-width: 1000px) {
+      .app { grid-template-columns: 205px minmax(0, 1fr); }
+      .main { padding: 0 24px 40px; }
+      .hero-copy { padding: 25px; }
+      .dashboard-grid { grid-template-columns: minmax(0, 1.2fr) minmax(245px, .8fr); gap: 13px; }
+      .card { padding: 16px; }
+    }
+    @media (max-width: 760px) {
+      .welcome-screen { padding: 18px 18px 34px; }
+      .welcome-content { grid-template-columns: 1fr; gap: 32px; margin-top: 54px; }
+      .welcome-copy h1 { max-width: 480px; font-size: clamp(40px, 10vw, 58px); letter-spacing: -2px; }
+      .welcome-preview { width: min(440px, 100%); margin: auto; }
+      .welcome-features { grid-template-columns: 1fr; gap: 8px; margin-top: 32px; }
+      .welcome-feature { padding: 14px; }
+      .app { display: block; padding-bottom: 66px; }
+      .sidebar { display: none; }
+      .main { padding: 0 20px 30px; }
+      .topbar { min-height: 64px; }
+      .content { margin-top: 25px; }
+      .dashboard-grid, .page-grid, .revision-layout { grid-template-columns: 1fr; }
+      .mobile-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 10; display: flex; justify-content: flex-start; padding: 9px 7px calc(9px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+      .mobile-nav .nav-link { display: grid; justify-items: center; gap: 4px; width: 68px; padding: 6px 4px; font-size: 8px; }
+      .mobile-nav .nav-link svg { width: 17px; height: 17px; }
+      .calendar-cell { min-height: 65px; padding: 4px; }
+      .calendar-grid { gap: 3px; }
+      .calendar-item { font-size: 7px; }
+      .pathway-heading { align-items: flex-start; flex-direction: column; padding: 17px; }
+      .pathway-topic { padding: 15px 17px; }
+      .pathway-steps { grid-template-columns: 1fr; gap: 7px; }
+      .pathway-step { display: grid; grid-template-columns: minmax(100px, .7fr) minmax(0, 1.3fr); column-gap: 10px; align-items: start; }
+      .pathway-step-top { grid-row: span 2; margin: 2px 0 0; }
+      .pathway-step p { margin-top: 0; }
+      .pathway-footnote { padding: 11px 17px; }
+      .study-locator { padding: 15px; }
+      .study-locator-head { flex-direction: column; }
+      .locator-topic { width: 100%; }
+      .locator-resource-form { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 570px) {
+      .main { padding-right: 16px; padding-left: 16px; }
+      .date-pill { display: none; }
+      .greeting-row { align-items: flex-start; }
+      h1 { letter-spacing: -1px; }
+      .intro { max-width: 230px; line-height: 1.6; }
+      .add-button { padding: 10px 11px; font-size: 10px; }
+      .hero { grid-template-columns: 1fr 115px; min-height: 190px; }
+      .hero-copy { padding: 22px 19px; }
+      .hero h2 { font-size: 22px; }
+      .hero-copy p { font-size: 10px; }
+      .hero-art { transform: scale(.7); }
+      .orbit { width: 210px; height: 210px; }
+      .sun { width: 106px; height: 106px; }
+      .stats { gap: 7px; margin: 12px 0 17px; }
+      .stat { display: grid; justify-items: start; gap: 7px; padding: 10px; border-radius: 12px; }
+      .stat-icon { width: 29px; height: 29px; border-radius: 9px; }
+      .stat-icon svg { width: 14px; }
+      .stat-label { font-size: 9px; }
+      .stat-value { font-size: 16px; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .page-heading { align-items: flex-start; }
+      .page-card { padding: 15px; }
+      .focus-stats { gap: 6px; }
+      .focus-stat { padding: 9px; }
+      .dashboard-grid > .column:last-child { grid-template-columns: 1fr 1fr; align-items: start; }
+      .dashboard-grid > .column:last-child .timer-card { grid-column: 1 / -1; }
+      .week { gap: 0; }
+      .day { gap: 5px; }
+    }
+    @media (max-width: 380px) {
+      .dashboard-grid > .column:last-child { grid-template-columns: 1fr; }
+      .dashboard-grid > .column:last-child .timer-card { grid-column: auto; }
+      .hero { grid-template-columns: 1fr 88px; }
+      .hero-copy { padding: 19px 15px; }
+      .hero h2 { font-size: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <section class="welcome-screen" id="welcome-screen" aria-labelledby="welcome-title">
+    <header class="welcome-topbar">
+      <a class="brand" href="#" aria-label="Meridian introduction">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M8 8l8 8m0-8-8 8"/></svg></span>
+        <span class="brand-name">meri<span>dian</span></span>
+      </a>
+      <div class="welcome-actions">
+        <button class="welcome-secondary" id="welcome-tour" type="button">Take the tour</button>
+        <button class="welcome-secondary" id="welcome-login" type="button">Sign in</button>
+      </div>
+    </header>
+    <main>
+      <section class="welcome-content">
+        <div class="welcome-copy">
+          <div class="eyebrow">A calmer way to handle school</div>
+          <h1 id="welcome-title">Make room for <em>what matters.</em></h1>
+          <p>Meridian brings assignments, study plans, revision, and focus time into one private desktop workspace—so you can spend less energy keeping track and more on the next small step.</p>
+          <div class="welcome-ctas">
+            <button class="welcome-primary" id="welcome-signup" type="button">Create your student account</button>
+            <button class="welcome-secondary" id="welcome-login-secondary" type="button">I already have an account</button>
+          </div>
+          <p class="welcome-reassurance">A student-first space. Gentle structure, not pressure.</p>
+        </div>
+        <aside class="welcome-preview" aria-label="Preview of the student workspace">
+          <div class="preview-top"><span>YOUR WORKSPACE</span><span class="preview-date">A fresh start</span></div>
+          <h2 class="preview-greeting">Your day, in focus.</h2>
+          <p class="preview-subtitle">A little structure for everything on your mind.</p>
+          <div class="preview-task"><span class="preview-check">✓</span><strong>Review biology notes</strong><span>Today</span></div>
+          <div class="preview-task"><span class="preview-check"></span><strong>Plan English essay</strong><span>Tomorrow</span></div>
+          <div class="preview-focus"><span class="preview-focus-icon">◷</span><div><strong>Focus, your way</strong><span>Pomodoro · stopwatch · timer</span></div></div>
+        </aside>
+      </section>
+      <section class="welcome-features" aria-label="Meridian features">
+        <article class="welcome-feature"><strong>Schoolwork, in one place</strong><p>Keep tasks, subjects, deadlines, and study plans easy to find.</p></article>
+        <article class="welcome-feature"><strong>Focus without the fuss</strong><p>Start a focus session in its own desktop window and take breaks when you need them.</p></article>
+        <article class="welcome-feature"><strong>Your study, your say</strong><p>Revision tools stay on your computer. Toddle page reading is optional and asks for permission every time.</p></article>
+      </section>
+      <p class="welcome-privacy">Meridian is a separately installed Windows/macOS desktop app—not a Chrome app. Ollama analyzes approved study text locally when available; otherwise, Meridian uses its offline reader.</p>
+    </main>
+  </section>
+  <section class="tutorial-backdrop" id="tutorial-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="tutorial-card">
+      <div class="tutorial-progress" id="tutorial-progress" aria-hidden="true"></div>
+      <div class="eyebrow" id="tutorial-eyebrow">GETTING STARTED · 1 OF 4</div>
+      <h2 id="tutorial-title"></h2>
+      <p id="tutorial-copy"></p>
+      <div class="tutorial-note" id="tutorial-note"></div>
+      <div class="tutorial-controls">
+        <button class="text-button" id="tutorial-skip" type="button">Skip tour</button>
+        <div class="tutorial-buttons">
+          <button class="welcome-secondary" id="tutorial-back" type="button" hidden>Back</button>
+          <button class="welcome-primary" id="tutorial-next" type="button">Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="app" id="app-shell" hidden>
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="Meridian home">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M8 8l8 8m0-8-8 8"/></svg></span>
+        <span class="brand-name">meri<span>dian</span></span>
+      </a>
+      <p class="workspace-label">Workspace</p>
+      <nav class="nav">
+        <button class="nav-link active" data-nav="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Overview</button>
+        <button class="nav-link" data-nav="My tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5m-4 7 1.5 1.5L7 11m-4 7 1.5 1.5L7 17"/></svg>My tasks<span class="nav-count" id="nav-task-count">3</span></button>
+        <button class="nav-link" data-nav="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Calendar</button>
+        <button class="nav-link" data-nav="Focus room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Focus room</button>
+      </nav>
+      <p class="workspace-label">Study tools</p>
+      <nav class="nav">
+        <button class="nav-link" data-nav="Study course"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h6"/></svg>Study course</button>
+        <button class="nav-link" data-nav="Revision studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 7h8m-8 4h6"/></svg>Revision studio<span class="nav-count">AI</span></button>
+        <button class="nav-link" data-nav="Study insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>Study insights</button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="focus-note">
+        <span class="note-spark" aria-hidden="true">✳</span>
+        <h3>A gentle reminder</h3>
+        <p>Progress is a practice, not a perfect streak. One small step counts.</p>
+      </div>
+      <button class="nav-link" id="extension-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/><path d="M8 12h8m-4-4v8"/></svg>Focus settings</button>
+      <div class="profile">
+        <div class="avatar">S</div>
+        <div><div class="profile-name">Student space</div><div class="profile-caption">Your own little corner</div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><span>/</span><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="top-actions">
+          <span class="date-pill" id="date-label"></span>
+          <button class="icon-button" id="theme-button" aria-label="Switch color theme" title="Switch color theme"><svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+          <button class="icon-button" id="account-button" aria-label="Sign in or create an account" title="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></button>
+        </div>
+      </header>
+
+      <div id="dashboard-view" class="content">
+        <section class="greeting-row">
+          <div><div class="eyebrow" id="greeting-label">TUESDAY, A FRESH START</div><h1>Your day, in focus.</h1><p class="intro">A little structure for everything on your mind.</p></div>
+          <button class="add-button" id="open-task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Add a task</button>
+        </section>
+
+        <section class="hero" aria-label="Welcome to Meridian">
+          <div class="hero-copy"><div class="hero-kicker">Your space to find your pace</div><h2>Small steps make <em>big things</em> happen.</h2><p>Everything you need for school, gathered in one calmer place.</p><button class="hero-link" id="hero-focus">Settle into a focus session <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+          <div class="hero-art" aria-hidden="true"><div class="orbit"></div><span class="orbit-dot"></span><span class="orbit-dot dot-two"></span><div class="sun"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="10"/><path d="M32 5v8m0 38v8M5 32h8m38 0h8M12.9 12.9l5.7 5.7m26.8 26.8 5.7 5.7m0-38.2-5.7 5.7m-26.8 26.8-5.7 5.7"/><path d="M32 22c5.5 4 8.5 8 8.5 12a8.5 8.5 0 0 1-17 0c0-4 3-8 8.5-12Z"/></svg></div></div>
+        </section>
+
+        <section class="stats" aria-label="Your study summary">
+          <article class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><div class="stat-label">Open assignments</div><div class="stat-value" id="stat-tasks">3</div></div></article>
+          <article class="stat"><div class="stat-icon peach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="stat-label">Focus sessions</div><div class="stat-value" id="focus-total">0</div></div></article>
+          <article class="stat"><div class="stat-icon lavender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.9L12 3Z"/></svg></div><div><div class="stat-label">Tasks completed</div><div class="stat-value" id="stat-done">0</div></div></article>
+        </section>
+
+        <section aria-label="Study spaces">
+          <div class="card-head"><div><h2 class="card-title">Your study spaces</h2><div class="card-subtitle">Each tool has its own room. Pick up where you need to.</div></div></div>
+          <div class="quick-grid">
+            <button class="quick-card" data-nav="My tasks"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5m-4 7 1.5 1.5L7 11m-4 7 1.5 1.5L7 17"/></svg></span><span><h2>Tasks & assignments</h2><p>Sort work by subject, due date, and effort.</p></span><span class="quick-arrow">→</span></button>
+            <button class="quick-card" data-nav="Calendar"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span><h2>Calendar</h2><p>See deadlines month by month.</p></span><span class="quick-arrow">→</span></button>
+            <button class="quick-card" data-nav="Focus room"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><h2>Focus room</h2><p>Pomodoro, stopwatch, and custom sessions.</p></span><span class="quick-arrow">→</span></button>
+            <button class="quick-card" data-nav="Revision studio"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 7h8m-8 4h6"/></svg></span><span><h2>Revision studio</h2><p>Keep curriculum, resources, and exam prep together.</p></span><span class="quick-arrow">→</span></button>
+            <button class="quick-card" data-nav="Study insights"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span><span><h2>Study insights</h2><p>Reflect on progress at your own pace.</p></span><span class="quick-arrow">→</span></button>
+          </div>
+        </section>
+      </div>
+      <section id="section-view" class="page-content" hidden aria-live="polite"></section>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="nav-link active" data-nav="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Home</button>
+    <button class="nav-link" data-nav="My tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5m-4 7 1.5 1.5L7 11m-4 7 1.5 1.5L7 17"/></svg>Tasks</button>
+    <button class="nav-link" data-nav="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Calendar</button>
+    <button class="nav-link" data-nav="Focus room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Focus</button>
+    <button class="nav-link" data-nav="Study course"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h6"/></svg>Course</button>
+    <button class="nav-link" data-nav="Revision studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>Revision</button>
+    <button class="nav-link" data-nav="Study insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>Progress</button>
+  </nav>
+
+  <div class="modal-backdrop" id="modal-backdrop" role="presentation">
+    <section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"></section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const checkIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>';
+      const iconFile = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
+      const isoDate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      const offsetDate = offset => { const date = new Date(); date.setDate(date.getDate() + offset); return isoDate(date); };
+      const friendlyDate = value => {
+        if (!value) return "No date yet";
+        if (value === offsetDate(0)) return "Today";
+        if (value === offsetDate(1)) return "Tomorrow";
+        const date = new Date(`${value}T12:00:00`);
+        return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(date);
+      };
+      const defaults = [
+        { id: 1, title: "Review cell structure notes", subject: "Biology", due: "Today · 9:30 am", dueDate: offsetDate(0), difficulty: "Medium", done: false },
+        { id: 2, title: "Finish quadratic equations", subject: "Mathematics", due: "Today · 4:00 pm", dueDate: offsetDate(0), difficulty: "High", done: false },
+        { id: 3, title: "Plan English essay outline", subject: "English", due: "Tomorrow", dueDate: offsetDate(1), difficulty: "Low", done: false }
+      ];
+      let tasks;
+      let completedSessions = 0;
+      let blockedSites = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem("meridian-tasks"));
+        tasks = Array.isArray(saved) && saved.every(item => item && typeof item.title === "string" && typeof item.id === "number") ? saved : defaults;
+      } catch {
+        tasks = defaults;
+      }
+      let guestTasks = tasks.map(task => ({ ...task }));
+      try {
+        const savedSessions = Number(localStorage.getItem("meridian-sessions"));
+        completedSessions = Number.isSafeInteger(savedSessions) && savedSessions >= 0 ? savedSessions : 0;
+        const savedSites = JSON.parse(localStorage.getItem("meridian-focus-sites") || "[]");
+        blockedSites = Array.isArray(savedSites) ? savedSites.filter(site => typeof site === "string") : [];
+      } catch {
+        completedSessions = 0;
+        blockedSites = [];
+      }
+      let timerMode = "pomodoro";
+      let timerRemaining = 25 * 60;
+      let timerDuration = 25 * 60;
+      let timerElapsed = 0;
+      let timerInterval = null;
+      let blockingHeartbeat = null;
+      let lastBlockingState = "";
+      let timerRunning = false;
+      let timerComplete = false;
+      let pomodoroIsBreak = false;
+      let currentPage = "Dashboard";
+      let activeTaskFilter = "All";
+      let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      let selectedCalendarDate = isoDate(new Date());
+      let revisionFiles = [];
+      let selectedPattern = "";
+      let storedFiles = [];
+      let currentUser = null;
+      let localAiConfigured = false;
+      let localAiModel = "";
+      let localAiError = "";
+      let openAiConfigured = false;
+      let studyCourseGenerating = false;
+      let taskSaveQueue = Promise.resolve();
+      let toastTimeout;
+      const focusChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel("meridian-focus") : null;
+      const tutorialSteps = [
+        {
+          title: "One clear home for school.",
+          copy: "After you sign in, Meridian opens your private workspace. Keep assignments, due dates, revision materials, and progress in their own calm spaces.",
+          note: "Start with one small task. You can change your plan whenever you need."
+        },
+        {
+          title: "Find your route through the curriculum.",
+          copy: "In Revision Studio, add your subject and curriculum topics. The curriculum pathway helps organize revision; Study course creates an article and exercises for every topic, followed by one summative assessment.",
+          note: "Use the Study locator for class files and topic-based resources. Course lessons use Ollama locally when available; saved lessons stay on this device."
+        },
+        {
+          title: "Focus in your own rhythm.",
+          copy: "Choose Pomodoro, stopwatch, or a timer. In the desktop app, starting Pomodoro opens a separate focus window you can keep beside your work.",
+          note: "Your focus window has its own controls and stays in sync with your workspace."
+        },
+        {
+          title: "Your browser stays yours.",
+          copy: "Open Toddle in Meridian only when you want to check school tasks. Meridian never watches your other browser tabs.",
+          note: "Each page reading asks for your approval. If Ollama is installed, approved text is analyzed locally; otherwise the offline reader checks it."
+        }
+      ];
+      let tutorialIndex = 0;
+
+      function setSignedInExperience(signedIn) {
+        $("#welcome-screen").hidden = signedIn;
+        $("#app-shell").hidden = !signedIn;
+        $("#tutorial-backdrop").hidden = true;
+      }
+      function finishTutorial() {
+        try { localStorage.setItem("meridian-tutorial-complete", "yes"); }
+        catch { /* The introduction remains available even when browser storage is disabled. */ }
+        $("#tutorial-backdrop").hidden = true;
+      }
+      function drawTutorial() {
+        const step = tutorialSteps[tutorialIndex];
+        $("#tutorial-eyebrow").textContent = `GETTING STARTED · ${tutorialIndex + 1} OF ${tutorialSteps.length}`;
+        $("#tutorial-title").textContent = step.title;
+        $("#tutorial-copy").textContent = step.copy;
+        $("#tutorial-note").textContent = step.note;
+        $("#tutorial-progress").innerHTML = tutorialSteps.map((_, index) => `<span class="${index <= tutorialIndex ? "active" : ""}"></span>`).join("");
+        $("#tutorial-back").hidden = tutorialIndex === 0;
+        $("#tutorial-next").textContent = tutorialIndex === tutorialSteps.length - 1 ? "Finish tour" : "Next";
+      }
+      function showWelcome() {
+        setSignedInExperience(false);
+        let tutorialComplete = false;
+        try { tutorialComplete = localStorage.getItem("meridian-tutorial-complete") === "yes"; }
+        catch { /* Show the tour for this visit if storage cannot be read. */ }
+        if (!tutorialComplete) {
+          tutorialIndex = 0;
+          drawTutorial();
+          $("#tutorial-backdrop").hidden = false;
+        }
+      }
+
+      const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      async function apiRequest(route, options = {}) {
+        if (location.protocol === "file:") throw new Error("Open Meridian at http://127.0.0.1:3210 to connect its backend.");
+        const headers = { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers };
+        const response = await fetch(route, { ...options, headers, credentials: "same-origin" });
+        let payload;
+        try { payload = await response.json(); }
+        catch { throw new Error("Meridian's server returned an unreadable response."); }
+        if (!response.ok) {
+          const error = new Error(typeof payload.error === "string" ? payload.error : "Meridian couldn't complete that request.");
+          error.status = response.status;
+          throw error;
+        }
+        return payload;
+      }
+      const storeLocalTasks = () => {
+        try { localStorage.setItem("meridian-tasks", JSON.stringify(tasks)); }
+        catch { showToast("Tasks are available for this visit, but couldn't be saved."); }
+      };
+      function saveTasks() {
+        storeLocalTasks();
+        if (!currentUser) return;
+        const snapshot = tasks.map(task => ({ ...task }));
+        const operation = taskSaveQueue.then(() => apiRequest("/api/tasks", { method: "PUT", body: JSON.stringify({ tasks: snapshot }) }));
+        taskSaveQueue = operation.catch(error => { showToast(`Task sync failed: ${error.message}`); });
+      }
+      async function loadAccountData() {
+        const result = await apiRequest("/api/tasks");
+        let serverTasks = result.tasks;
+        if (!serverTasks.length && guestTasks.length) {
+          const imported = await apiRequest("/api/tasks", { method: "PUT", body: JSON.stringify({ tasks: guestTasks }) });
+          serverTasks = imported.tasks;
+        }
+        tasks = serverTasks.map(task => ({ ...task }));
+        storeLocalTasks();
+        const revision = await apiRequest("/api/revision/context");
+        try { localStorage.setItem("meridian-revision-context", JSON.stringify(revision.context)); }
+        catch { showToast("Revision context was loaded but couldn't be cached on this device."); }
+        refreshCurrentPage();
+      }
+      function updateAccountLabel() {
+        $(".profile-name").textContent = currentUser ? currentUser.email : "Student space";
+        $(".profile-caption").textContent = currentUser ? "Your private Meridian account" : "Your own little corner";
+      }
+      async function initializeBackend() {
+        if (location.protocol === "file:") { showWelcome(); return; }
+        const health = await apiRequest("/api/health");
+        localAiConfigured = health.localAiConfigured === true;
+        localAiModel = health.localAiModel || "";
+        localAiError = health.localAiError || "";
+        openAiConfigured = health.openAiConfigured === true;
+        const session = await apiRequest("/api/me");
+        if (!session.user) { showWelcome(); return; }
+        currentUser = session.user;
+        updateAccountLabel();
+        await loadAccountData();
+        setSignedInExperience(true);
+      }
+      function showToast(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+      function drawTasks() {
+        const list = $("#task-list");
+        const remaining = tasks.filter(task => !task.done).length;
+        $("#stat-tasks").textContent = remaining;
+        $("#stat-done").textContent = tasks.filter(task => task.done).length;
+        $("#focus-total").textContent = completedSessions;
+        $("#nav-task-count").textContent = remaining;
+        if (!list) return;
+        if (!tasks.length) {
+          list.innerHTML = '<div class="empty-state">A little breathing room. Add a task whenever you’re ready.</div>';
+          return;
+        }
+        list.innerHTML = tasks.map(task => {
+          const subjectClass = task.subject.toLowerCase().includes("math") ? "math" : task.subject.toLowerCase().includes("english") ? "english" : task.subject.toLowerCase().includes("science") ? "science" : "";
+          const priority = task.difficulty.toLowerCase();
+          const due = task.dueDate ? `${friendlyDate(task.dueDate)}${task.due && task.due.includes("·") ? ` · ${escapeHtml(task.due.split("·").pop().trim())}` : ""}` : task.due;
+          const effort = task.estimatedMinutes ? ` · ~${task.estimatedMinutes} min` : "";
+          return `<div class="task-row${task.done ? " done" : ""}"><button class="task-check" data-task="${task.id}" aria-label="${task.done ? "Mark incomplete" : "Mark complete"}: ${escapeHtml(task.title)}">${checkIcon}</button><div class="task-main"><div class="task-name">${escapeHtml(task.title)}</div><div class="task-meta"><i class="subject-dot ${subjectClass}"></i>${escapeHtml(task.subject)}<span>·</span>${escapeHtml(due)}${effort}</div></div><span class="tag tag-${priority}">${escapeHtml(task.difficulty)}</span></div>`;
+        }).join("");
+      }
+      const pageHeading = (eyebrow, title, description, action = "") => `<header class="page-heading"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p class="intro">${description}</p></div>${action}</header>`;
+      function drawTaskPage() {
+        const list = $("#task-page-list");
+        if (!list) return;
+        const visible = tasks.filter(task => activeTaskFilter === "All" || (activeTaskFilter === "Open" ? !task.done : task.done));
+        list.innerHTML = visible.length ? visible.map(task => {
+          const subjectClass = task.subject.toLowerCase().includes("math") ? "math" : task.subject.toLowerCase().includes("english") ? "english" : task.subject.toLowerCase().includes("science") ? "science" : "";
+          const due = task.dueDate ? friendlyDate(task.dueDate) : task.due;
+          const effort = task.estimatedMinutes ? ` · ~${task.estimatedMinutes} min` : "";
+          return `<div class="task-row${task.done ? " done" : ""}"><button class="task-check" data-task="${task.id}" aria-label="${task.done ? "Mark incomplete" : "Mark complete"}: ${escapeHtml(task.title)}">${checkIcon}</button><div class="task-main"><div class="task-name">${escapeHtml(task.title)}</div><div class="task-meta"><i class="subject-dot ${subjectClass}"></i>${escapeHtml(task.subject)}<span>·</span>${escapeHtml(due)}${effort}</div></div><span class="tag tag-${task.difficulty.toLowerCase()}">${escapeHtml(task.difficulty)}</span><button class="text-button" data-delete-task="${task.id}" aria-label="Delete ${escapeHtml(task.title)}">Remove</button></div>`;
+        }).join("") : '<div class="empty-state">No tasks here right now. Add one when you’re ready.</div>';
+        $$(".filter-chip", $("#section-view")).forEach(button => button.classList.toggle("active", button.dataset.filter === activeTaskFilter));
+        const done = tasks.filter(task => task.done).length;
+        const open = tasks.length - done;
+        $("#task-summary").textContent = `${open} open · ${done} completed`;
+      }
+      function renderTasksPage() {
+        $("#section-view").innerHTML = `${pageHeading("YOUR WORK, YOUR PACE", "All your tasks.", "Keep the whole workload somewhere calm and clear.", '<button class="add-button" data-action="add-task">＋ Add a task</button>')}<section class="page-card" style="margin-bottom:18px"><h2>Import an assignment</h2><p>Choose a text-based PDF, DOCX, Markdown, or TXT task sheet. Meridian uses your installed Ollama model to identify tasks and estimate subject, difficulty, and time on this computer. If Ollama is unavailable, an offline reader will help instead. Files aren't retained after analysis; check all estimates.</p><div class="form-grid"><label class="field">Task files<input id="task-import-files" type="file" multiple accept=".pdf,.docx,.md,.markdown,.txt"></label><button class="add-button" id="analyze-task-files" type="button">Analyze and add tasks</button><div id="task-import-result" class="field-help" role="status" aria-live="polite"></div></div></section><div class="page-grid"><section class="page-card"><div class="page-toolbar"><div><h2>Task list</h2><p id="task-summary">Loading your tasks</p></div></div><div class="toolbar-group" style="margin-bottom:14px"><button class="filter-chip active" data-filter="All">All</button><button class="filter-chip" data-filter="Open">To do</button><button class="filter-chip" data-filter="Done">Completed</button></div><div class="task-list large" id="task-page-list" aria-live="polite"></div></section><aside class="page-stack"><section class="page-card"><h2>Make the next step small</h2><p>Imported difficulty and time are estimates from the assignment text, not teacher-set values.</p><div class="notice-card">A task list is a guide, not a measure of your worth. Adjust it whenever life changes.</div></section><section class="page-card"><h2>By subject</h2><div id="task-subjects"></div></section></aside></div>`;
+        drawTaskPage();
+        $("#analyze-task-files").addEventListener("click", () => void analyzeTaskFiles());
+        const subjects = [...new Set(tasks.map(task => task.subject))];
+        $("#task-subjects").innerHTML = subjects.length ? subjects.map(subject => `<div class="task-insight-row"><span class="insight-name">${escapeHtml(subject)}</span><span class="insight-count">${tasks.filter(task => task.subject === subject && !task.done).length}</span></div>`).join("") : '<p>No subjects yet.</p>';
+      }
+      function drawCalendarPage() {
+        const grid = $("#calendar-grid");
+        if (!grid) return;
+        const year = calendarCursor.getFullYear();
+        const month = calendarCursor.getMonth();
+        $("#calendar-month").textContent = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(calendarCursor);
+        const first = new Date(year, month, 1);
+        const startOffset = (first.getDay() + 6) % 7;
+        const monthDays = new Date(year, month + 1, 0).getDate();
+        const total = Math.ceil((startOffset + monthDays) / 7) * 7;
+        const cells = Array.from({ length: total }, (_, index) => {
+          const date = new Date(year, month, index - startOffset + 1);
+          const iso = isoDate(date);
+          const dayTasks = tasks.filter(task => task.dueDate === iso);
+          const outside = date.getMonth() !== month;
+          return `<button class="calendar-cell${outside ? " outside" : ""}${iso === isoDate(new Date()) ? " is-today" : ""}" data-calendar-date="${iso}" aria-label="${new Intl.DateTimeFormat("en", { dateStyle: "full" }).format(date)}${dayTasks.length ? `, ${dayTasks.length} task${dayTasks.length === 1 ? "" : "s"}` : ""}"><span class="calendar-day-number">${date.getDate()}</span>${dayTasks.slice(0, 2).map(task => `<span class="calendar-item${task.difficulty === "High" ? " high" : ""}">${escapeHtml(task.title)}</span>`).join("")}${dayTasks.length > 2 ? `<span class="calendar-item">+${dayTasks.length - 2} more</span>` : ""}</button>`;
+        });
+        grid.innerHTML = '<div class="calendar-weekday">Mon</div><div class="calendar-weekday">Tue</div><div class="calendar-weekday">Wed</div><div class="calendar-weekday">Thu</div><div class="calendar-weekday">Fri</div><div class="calendar-weekday">Sat</div><div class="calendar-weekday">Sun</div>' + cells.join("");
+        const selected = tasks.filter(task => task.dueDate === selectedCalendarDate);
+        $("#calendar-selection").innerHTML = `<div class="page-toolbar"><div><h2>${new Intl.DateTimeFormat("en", { dateStyle: "full" }).format(new Date(`${selectedCalendarDate}T12:00:00`))}</h2><p>${selected.length ? `${selected.length} task${selected.length === 1 ? "" : "s"} scheduled` : "Nothing scheduled yet"}</p></div><button class="text-button" data-action="add-calendar-task">＋ Add task</button></div>${selected.length ? `<div class="task-list">${selected.map(task => `<div class="task-row${task.done ? " done" : ""}"><button class="task-check" data-task="${task.id}" aria-label="${task.done ? "Mark incomplete" : "Mark complete"}: ${escapeHtml(task.title)}">${checkIcon}</button><div class="task-main"><div class="task-name">${escapeHtml(task.title)}</div><div class="task-meta">${escapeHtml(task.subject)} · ${escapeHtml(task.difficulty)} effort${task.estimatedMinutes ? ` · ~${task.estimatedMinutes} min` : ""}</div></div></div>`).join("")}</div>` : '<div class="empty-state">A clear day is useful too. Add a task if you need to make a plan.</div>'}`;
+      }
+      function renderCalendarPage() {
+        const actions = '<div class="toolbar-group"><button class="text-button" data-action="connect-toddle">Open Toddle ↗</button><button class="text-button" data-action="ask-toddle-ai">Read Toddle tasks</button></div>';
+        $("#section-view").innerHTML = `${pageHeading("DATES THAT MATTER", "Your calendar.", "A monthly view of your school tasks and deadlines.", actions)}<section class="page-card"><div class="page-toolbar"><div class="calendar-controls"><button class="icon-button" data-calendar-step="-1" aria-label="Previous month">‹</button><strong class="calendar-month" id="calendar-month"></strong><button class="icon-button" data-calendar-step="1" aria-label="Next month">›</button></div><button class="text-button" data-calendar-today>Today</button></div><div class="calendar-grid" id="calendar-grid"></div><div class="calendar-selection" id="calendar-selection"></div></section><section class="page-card"><h2>Toddle tasks, when you ask</h2><p>Open Toddle in its own Meridian window and sign in there. Each time you request task reading, Meridian asks permission first. Ollama checks the approved text locally when available; otherwise the offline task reader helps identify tasks.</p><div id="toddle-ai-result" aria-live="polite"></div></section>`;
+        drawCalendarPage();
+      }
+      function timerMarkup(detailed = false) {
+        const presetClass = minutes => `preset-button${(timerMode === "pomodoro" && minutes === 25) || (timerMode === "timer" && timerDuration === minutes * 60) ? " active" : ""}`;
+        const customClass = `preset-button${timerMode === "timer" && ![25, 45, 60].some(minutes => timerDuration === minutes * 60) ? " active" : ""}`;
+        return `<section class="page-card timer-card" id="focus-page-card"><div class="card-head"><div><h2 class="card-title">A little space to concentrate</h2><div class="card-subtitle" data-timer-part="note"></div></div><span aria-hidden="true" style="color:var(--green);font-size:15px">✳</span></div><div class="timer-modes" role="tablist" aria-label="Timer mode"><button class="mode-button active" data-mode="pomodoro" role="tab" aria-selected="true">Pomodoro</button><button class="mode-button" data-mode="stopwatch" role="tab" aria-selected="false">Stopwatch</button><button class="mode-button" data-mode="timer" role="tab" aria-selected="false">Timer</button></div>${detailed ? `<div class="focus-presets"><button class="${presetClass(25)}" data-preset="25">25 min</button><button class="${presetClass(45)}" data-preset="45">45 min</button><button class="${presetClass(60)}" data-preset="60">60 min</button><button class="${customClass}" data-preset="custom">Custom</button></div>` : ""}<div class="timer-ring" data-timer-part="ring" role="timer"><div class="timer-reading" data-timer-part="reading"></div></div><div class="timer-caption" data-timer-part="caption"></div><div class="timer-controls"><button class="timer-start" data-timer-action="toggle"></button><button class="timer-reset" data-timer-action="reset" aria-label="Reset timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div><p class="timer-hint" data-timer-part="hint"></p>${detailed ? '<label class="field focus-subject">What are you working on?<input id="focus-subject" maxlength="60" placeholder="e.g. Biology revision"></label>' : ""}</section>`;
+      }
+      function renderFocusPage() {
+        $("#section-view").innerHTML = `${pageHeading("FOCUS WITHOUT THE PRESSURE", "Your focus room.", "Choose a rhythm, put one thing in front of you, and begin.", "")}<div class="page-grid"><div class="page-stack">${timerMarkup(true)}<section class="page-card"><h2>Build your own focus rhythm</h2><p>Pomodoro starts with 25 minutes of focus and a 5-minute rest. Stopwatch counts up; the timer is for any length you choose.</p><div class="notice-card">Breaks count as part of the plan. Pause or stop whenever you need.</div></section></div><aside class="page-stack"><section class="page-card"><h2>Gentle website boundaries</h2><p>Sites on this list are blocked inside Meridian's Toddle window while a focus session is running. Other browsers and apps are not blocked.</p><form class="form-grid" id="site-form"><label class="field">Website to block<input name="site" type="text" maxlength="120" placeholder="e.g. youtube.com" required></label><button class="add-button" type="submit">Add site</button></form><div class="task-list" id="site-list" style="margin-top:12px"></div></section><section class="page-card"><h2>Your focus history</h2><p><strong id="focus-session-count">${completedSessions}</strong> completed timed session${completedSessions === 1 ? "" : "s"} on this device.</p></section></aside></div>`;
+        drawTimer();
+        drawBlockedSites();
+      }
+      function drawBlockedSites() {
+        const list = $("#site-list");
+        if (!list) return;
+        list.innerHTML = blockedSites.length ? blockedSites.map((site, index) => `<div class="task-row"><span class="task-main task-name">${escapeHtml(site)}</span><button class="text-button" data-remove-site="${index}">Remove</button></div>`).join("") : '<div class="empty-state">Your block list is empty.</div>';
+      }
+      function curriculumTopics(value) {
+        return [...new Map(String(value || "").split(/\r?\n|,|;/)
+          .map(topic => topic.replace(/^\s*(?:#+\s*|[-*•]\s*|\d+[.)]\s*)/, "").trim())
+          .filter(topic => topic.length > 1)
+          .map(topic => [topic.toLocaleLowerCase(), topic])).values()].slice(0, 60);
+      }
+      function studyResourceKey(subject) {
+        return String(subject || "").trim().toLocaleLowerCase() || "my-study-resources";
+      }
+      function readStudyResources(subject) {
+        try {
+          const saved = JSON.parse(localStorage.getItem("meridian-study-resources-v1") || "{}");
+          const resources = saved[studyResourceKey(subject)];
+          if (!Array.isArray(resources)) return [];
+          return resources.filter(resource =>
+            resource && typeof resource.title === "string" && typeof resource.url === "string" &&
+            /^https?:$/.test(new URL(resource.url).protocol)
+          ).slice(0, 20);
+        } catch {
+          return [];
+        }
+      }
+      function writeStudyResources(subject, resources) {
+        let saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem("meridian-study-resources-v1") || "{}");
+          if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
+        } catch {
+          saved = {};
+        }
+        saved[studyResourceKey(subject)] = resources;
+        try {
+          localStorage.setItem("meridian-study-resources-v1", JSON.stringify(saved));
+        } catch {
+          showToast("Your resource link couldn't be saved in this browser.");
+          return false;
+        }
+        return true;
+      }
+      function renderStudyLocator(context, selectedTopic = "") {
+        const locator = $("#study-locator");
+        if (!locator) return;
+        const subject = String(context.subject || "").trim();
+        const topics = curriculumTopics(context.curriculum);
+        const activeTopic = topics.includes(selectedTopic) ? selectedTopic : topics[0] || "";
+        const query = [subject, activeTopic].filter(Boolean).join(" ") || "student study resources";
+        const resources = readStudyResources(subject);
+        const searchLink = (label, href) => `<a class="locator-link" href="${escapeHtml(href)}" rel="noopener noreferrer">${escapeHtml(label)} <span aria-hidden="true">↗</span></a>`;
+        locator.innerHTML = `<section class="study-locator" aria-labelledby="locator-title">
+          <div class="study-locator-head">
+            <div><h2 class="study-locator-title" id="locator-title">Study locator</h2><p class="study-locator-copy">Jump to your course materials or find a topic-specific explanation. Search links send the selected subject and topic to that external site; check sources against your class guidance.</p></div>
+            ${topics.length ? `<label class="field locator-topic">Focus topic<select id="locator-topic-select">${topics.map(topic => `<option value="${escapeHtml(topic)}"${topic === activeTopic ? " selected" : ""}>${escapeHtml(topic)}</option>`).join("")}</select></label>` : ""}
+          </div>
+          <nav class="locator-links" aria-label="Study resources">
+            <a class="locator-link internal" href="#study-materials">My study files</a>
+            <a class="locator-link internal" href="#curriculum-context">My curriculum</a>
+            ${searchLink("Find syllabus", `https://www.google.com/search?q=${encodeURIComponent(`${query} official syllabus curriculum`)}`)}
+            ${searchLink("Video lessons", `https://www.youtube.com/results?search_query=${encodeURIComponent(`${query} lesson`)}`)}
+            ${searchLink("Practice questions", `https://www.google.com/search?q=${encodeURIComponent(`${query} practice questions answers`)}`)}
+            ${searchLink("Khan Academy", `https://www.khanacademy.org/search?page_search_query=${encodeURIComponent(query)}`)}
+            ${resources.map((resource, index) => `<span class="locator-saved-item"><a class="locator-link" href="${escapeHtml(resource.url)}" rel="noopener noreferrer">${escapeHtml(resource.title)} <span aria-hidden="true">↗</span></a><button class="locator-remove" type="button" data-remove-resource="${index}" aria-label="Remove ${escapeHtml(resource.title)}">×</button></span>`).join("")}
+          </nav>
+          <details class="locator-custom"><summary>Add a study link</summary>
+            <form class="locator-resource-form" id="locator-resource-form">
+              <label class="field">Link name<input name="title" maxlength="50" required placeholder="e.g. Teacher's revision guide"></label>
+              <label class="field">Public web address<input name="url" type="url" maxlength="1000" required placeholder="https://..."></label>
+              <button class="add-button" type="submit">Save link</button>
+            </form>
+            <p class="study-locator-copy">Links are saved on this device for ${escapeHtml(subject || "your study resources")}. Don't save private sign-in or session links.</p>
+          </details>
+        </section>`;
+        $("#locator-topic-select")?.addEventListener("change", event => {
+          const topic = event.target.value;
+          renderStudyLocator(context, topic);
+          $("#locator-topic-select")?.focus();
+        });
+        $("#locator-resource-form")?.addEventListener("submit", event => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const title = String(data.get("title") || "").trim();
+          let url;
+          try {
+            url = new URL(String(data.get("url") || "").trim());
+            if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new Error();
+          } catch {
+            showToast("Enter a public HTTP or HTTPS link without embedded credentials.");
+            return;
+          }
+          const updated = readStudyResources(subject);
+          if (updated.length >= 20) {
+            showToast("You can save up to 20 study links for this subject.");
+            return;
+          }
+          if (updated.some(resource => resource.url === url.href)) {
+            showToast("That study link is already saved.");
+            return;
+          }
+          updated.push({ title: title.slice(0, 50), url: url.href });
+          if (writeStudyResources(subject, updated)) renderStudyLocator(context, activeTopic);
+        });
+        locator.querySelectorAll("[data-remove-resource]").forEach(button => button.addEventListener("click", () => {
+          const updated = readStudyResources(subject);
+          updated.splice(Number(button.dataset.removeResource), 1);
+          if (writeStudyResources(subject, updated)) renderStudyLocator(context, activeTopic);
+        }));
+      }
+      function renderStudyPathway(context) {
+        const pathway = $("#study-pathway");
+        if (!pathway) return;
+        const allTopics = curriculumTopics(context.curriculum);
+        let progress = {};
+        try {
+          const saved = JSON.parse(localStorage.getItem("meridian-pathway-progress-v1") || "{}");
+          if (saved && typeof saved === "object" && !Array.isArray(saved)) progress = saved;
+        } catch {
+          showToast("Saved pathway progress couldn't be read.");
+        }
+        const subject = String(context.subject || "").trim() || "Your subject";
+        const steps = [
+          { id: "locate", label: "Orient", title: "Locate the learning", copy: "Find the topic in your course outline, paper-pattern guide or teacher notes. Note the key learning objectives." },
+          { id: "understand", label: "Learn", title: "Build understanding", copy: "Study the matching notes or textbook section, then write the central ideas in your own words." },
+          { id: "recall", label: "Recall", title: "Retrieve from memory", copy: "Close your source and explain, sketch or list what you remember. Reopen it to check gaps." },
+          { id: "apply", label: "Apply", title: "Use the knowledge", copy: "Try a relevant exercise or exam-style question. Check your reasoning against class materials." },
+          { id: "revisit", label: "Review", title: "Return to it", copy: "Schedule a short recall check later. Revisit the part you found difficult rather than repeating everything." }
+        ];
+        const topics = allTopics.slice(0, 60);
+        const topicCards = topics.map((topic, index) => {
+          const checks = steps.map(step => {
+            const key = `${studyResourceKey(subject)}::${topic.toLocaleLowerCase()}::${step.id}`;
+            const checked = progress[key] === true;
+            return `<label class="pathway-step${checked ? " done" : ""}">
+              <span class="pathway-step-top"><input type="checkbox" data-pathway-subject="${escapeHtml(subject)}" data-pathway-topic="${escapeHtml(topic)}" data-pathway-step="${step.id}"${checked ? " checked" : ""}><span class="pathway-step-label">${step.label}</span></span>
+              <strong>${step.title}</strong><p>${step.copy}</p>
+            </label>`;
+          }).join("");
+          const marked = steps.filter(step => progress[`${studyResourceKey(subject)}::${topic.toLocaleLowerCase()}::${step.id}`] === true).length;
+          return `<article class="pathway-topic">
+            <div class="pathway-topic-head"><h3>${escapeHtml(topic)}</h3><span class="pathway-topic-count">${String(index + 1).padStart(2, "0")} / ${topics.length} · ${marked} of ${steps.length} checkpoints marked</span></div>
+            <div class="pathway-steps">${checks}</div>
+          </article>`;
+        }).join("");
+        pathway.innerHTML = `<section class="pathway-panel" aria-labelledby="pathway-title">
+          <header class="pathway-heading"><div><div class="eyebrow">YOUR CURRICULUM, IN ORDER</div><h2 id="pathway-title">Study pathway</h2><p>Work through each curriculum topic from understanding to recall, application and review. Use the locator above to open your class resources; adjust the sequence to match your teacher's priorities.</p></div><div class="pathway-subject">${escapeHtml(subject)}</div></header>
+          ${topics.length ? `<div class="pathway-topics">${topicCards}</div>${allTopics.length > topics.length ? `<p class="pathway-footnote">Showing the first ${topics.length} topics. Split the curriculum into shorter lines or sections to make each pathway step easier to follow.</p>` : ""}<p class="pathway-footnote">A flexible study guide, not a score or deadline. Mark checkpoints as you complete them; progress is saved on this device.</p>` : `<div class="pathway-empty">Add your designated subject and curriculum topics below, one topic per line, then save your study context to build a pathway here.</div>`}
+        </section>`;
+        pathway.querySelectorAll("[data-pathway-step]").forEach(input => input.addEventListener("change", () => {
+          let saved = {};
+          try {
+            saved = JSON.parse(localStorage.getItem("meridian-pathway-progress-v1") || "{}");
+            if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
+          } catch {
+            saved = {};
+          }
+          const key = `${studyResourceKey(input.dataset.pathwaySubject)}::${input.dataset.pathwayTopic.toLocaleLowerCase()}::${input.dataset.pathwayStep}`;
+          if (input.checked) saved[key] = true;
+          else delete saved[key];
+          try {
+            localStorage.setItem("meridian-pathway-progress-v1", JSON.stringify(saved));
+          } catch {
+            showToast("Pathway progress couldn't be saved in this browser.");
+          }
+          input.closest(".pathway-step").classList.toggle("done", input.checked);
+          const card = input.closest(".pathway-topic");
+          const marked = card.querySelectorAll("[data-pathway-step]:checked").length;
+          const count = card.querySelector(".pathway-topic-count");
+          count.textContent = `${count.textContent.split(" · ")[0]} · ${marked} of ${steps.length} checkpoints marked`;
+        }));
+      }
+      function renderCourseMarkdown(markdown) {
+        const inline = value => escapeHtml(value)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*(.+?)\*/g, "<em>$1</em>");
+        const output = [];
+        let paragraph = [];
+        let listItems = [];
+        let listType = "";
+        const flushParagraph = () => {
+          if (paragraph.length) output.push(`<p>${inline(paragraph.join(" "))}</p>`);
+          paragraph = [];
+        };
+        const flushList = () => {
+          if (listItems.length) output.push(`<${listType}>${listItems.map(item => `<li>${inline(item)}</li>`).join("")}</${listType}>`);
+          listItems = [];
+          listType = "";
+        };
+        for (const rawLine of String(markdown || "").replace(/\r/g, "").split("\n")) {
+          const line = rawLine.trim();
+          const heading = line.match(/^(#{1,3})\s+(.+)$/);
+          const bullet = line.match(/^[-*]\s+(.+)$/);
+          const ordered = line.match(/^\d+[.)]\s+(.+)$/);
+          if (!line) { flushParagraph(); flushList(); continue; }
+          if (heading) {
+            flushParagraph(); flushList();
+            const level = Math.min(4, heading[1].length + 1);
+            output.push(`<h${level}>${inline(heading[2])}</h${level}>`);
+          } else if (bullet || ordered) {
+            flushParagraph();
+            const type = ordered ? "ol" : "ul";
+            if (listType && listType !== type) flushList();
+            listType = type;
+            listItems.push((bullet || ordered)[1]);
+          } else if (line.startsWith(">")) {
+            flushParagraph(); flushList();
+            output.push(`<blockquote>${inline(line.replace(/^>\s?/, ""))}</blockquote>`);
+          } else {
+            flushList();
+            paragraph.push(line);
+          }
+        }
+        flushParagraph();
+        flushList();
+        return output.join("");
+      }
+      function studyCourseStorageKey(subject) {
+        const owner = currentUser?.id || "guest";
+        return `meridian-study-course-v1:${owner}:${encodeURIComponent(studyResourceKey(subject))}`;
+      }
+      function readStudyCourse(context) {
+        try {
+          const course = JSON.parse(localStorage.getItem(studyCourseStorageKey(context.subject)) || "null");
+          if (!course || course.subject !== (context.subject || "Your subject") ||
+            !course.lessons || typeof course.lessons !== "object" || Array.isArray(course.lessons)) return null;
+          return course;
+        } catch {
+          return null;
+        }
+      }
+      function saveStudyCourse(context, course) {
+        try {
+          localStorage.setItem(studyCourseStorageKey(context.subject), JSON.stringify(course));
+          return true;
+        } catch {
+          showToast("The study course couldn't be saved on this device. Free some browser storage and try again.");
+          return false;
+        }
+      }
+      function renderStudyCourseContent(context, course) {
+        const container = $("#study-course-content");
+        if (!container) return;
+        const topics = curriculumTopics(context.curriculum);
+        const lessonEntries = topics.flatMap((topic, index) => {
+          const lesson = course?.lessons?.[topic.toLocaleLowerCase()];
+          if (!lesson || typeof lesson.article !== "string" || !Array.isArray(lesson.exercises)) return [];
+          return [{
+            topic,
+            index,
+            lesson,
+            html: `<article class="course-lesson" id="course-topic-${index + 1}">
+              <header class="course-lesson-head"><h2>${escapeHtml(lesson.title || topic)}</h2><span>TOPIC ${String(index + 1).padStart(2, "0")} · ${escapeHtml(lesson.model || "Study guide")}</span></header>
+              <div class="course-article"><div class="course-prose">${renderCourseMarkdown(lesson.article)}</div></div>
+              <section class="course-exercises"><h3>Exercises · ${lesson.exercises.length}</h3>
+                ${lesson.exercises.map((exercise, exerciseIndex) => `<article class="course-exercise">
+                  <p class="course-exercise-meta">Exercise ${exerciseIndex + 1}${exercise.marks ? ` · ${exercise.marks} marks` : ""}</p>
+                  <div class="course-prose">${renderCourseMarkdown(exercise.question)}</div>
+                  ${exercise.answer ? `<details><summary>Check your answer</summary><div class="course-prose">${renderCourseMarkdown(exercise.answer)}</div></details>` : ""}
+                </article>`).join("")}
+              </section>
+            </article>`
+          }];
+        });
+        const assessment = course?.assessment;
+        const assessmentHtml = assessment ? `<section class="course-assessment" id="course-summative">
+          <header class="course-assessment-head"><div class="eyebrow">END OF COURSE</div><h2>${escapeHtml(assessment.title || `${context.subject || "Subject"} summative assessment`)}</h2><p>${escapeHtml(assessment.instructions || "Complete the questions using what you have learned across the course.")} ${assessment.fallbackReason ? `Ollama was unavailable (${escapeHtml(assessment.fallbackReason)}); this is an offline assessment scaffold.` : `Prepared with ${escapeHtml(assessment.model || "your study materials")}.`}</p></header>
+          <div class="course-assessment-body">
+            ${assessment.questions.map((question, index) => `<article class="course-question"><h3>Question ${index + 1}${question.topic ? ` · ${escapeHtml(question.topic)}` : ""}${question.marks ? ` · ${question.marks} marks` : ""}</h3><div class="course-prose">${renderCourseMarkdown(question.question)}</div></article>`).join("")}
+            <details class="course-answer-guide"><summary>Open the answer guide after completing the assessment</summary><div class="course-prose">${renderCourseMarkdown(assessment.answerGuide)}</div></details>
+          </div>
+        </section>` : "";
+        const incompleteTopics = topics.filter(topic => !course?.lessons?.[topic.toLocaleLowerCase()]);
+        const status = course?.statusText || (lessonEntries.length
+          ? `${lessonEntries.length} of ${topics.length} topic lessons are ready${assessment ? ". Summative assessment included." : ". Build or continue to add the summative assessment."}`
+          : "Your course is ready to build from the saved subject and curriculum.");
+        const generatorButton = topics.length
+          ? `<button class="add-button" id="build-study-course" type="button" ${studyCourseGenerating ? "disabled" : ""}>${studyCourseGenerating ? "Building your course…" : lessonEntries.length ? "Continue building course" : "Build full study course"}</button>`
+          : "";
+        container.innerHTML = `${topics.length > 20 ? '<div class="notice-card">The course builder supports up to 20 topics. Combine closely related curriculum lines in Revision Studio, then save the curriculum.</div>' : ""}
+          <section class="course-overview">
+            <div><div class="eyebrow">STUDY-BASED · YOUR CURRICULUM</div><h2>${escapeHtml(context.subject || "Choose a subject")}</h2><p>${topics.length ? `${topics.length} curriculum topic${topics.length === 1 ? "" : "s"} in your saved order. Each topic gets a complete article followed by practice exercises, with one summative assessment at the end.` : "Add a designated subject and curriculum topics in Revision Studio to create your course."} ${localAiConfigured ? `Lessons use ${escapeHtml(localAiModel)} locally.` : "If Ollama isn't available, Meridian clearly labels its offline study-guide fallback."}</p></div><div class="course-subject">${lessonEntries.length} / ${topics.length} lessons</div>
+          </section>
+          <section class="course-progress"><div class="course-progress-head"><strong id="course-progress-label">${assessment ? "Course and assessment ready" : "Course progress"}</strong><span id="course-progress-count">${lessonEntries.length} / ${topics.length} topics</span></div><div class="course-progress-track"><div class="course-progress-fill" id="course-progress-fill" style="width:${topics.length ? Math.round(lessonEntries.length / topics.length * 100) : 0}%"></div></div><p class="course-status" id="course-status" role="status" aria-live="polite">${escapeHtml(status)}</p>
+            <div class="toolbar-group" style="margin-top:12px">${generatorButton}<button class="filter-chip" type="button" data-nav="Revision studio">Edit subject & curriculum</button>${assessment ? '<button class="filter-chip" type="button" id="refresh-course-assessment">Refresh summative assessment</button>' : ""}</div>
+          </section>
+          ${lessonEntries.length ? `<nav class="locator-links" aria-label="Course topics">${lessonEntries.map(item => `<a class="locator-link internal" href="#course-topic-${item.index + 1}">${String(item.index + 1).padStart(2, "0")} · ${escapeHtml(item.topic)}</a>`).join("")}${assessment ? '<a class="locator-link internal" href="#course-summative">Summative assessment</a>' : ""}</nav>${lessonEntries.map(item => item.html).join("")}${assessmentHtml}` : `<section class="page-card"><h2>Start with your curriculum</h2><p>Save a subject and curriculum in Revision Studio first. Meridian will create one article and a set of exercises for every topic, then a summative assessment covering the course.</p><button class="add-button" type="button" data-nav="Revision studio">Open Revision Studio</button></section>`}`;
+        $("#build-study-course")?.addEventListener("click", () => void buildStudyCourse(context));
+        $("#refresh-course-assessment")?.addEventListener("click", () => void buildStudyCourse(context, true));
+      }
+      function renderStudyCoursePage() {
+        let context = { curriculum: "", examDate: "", subject: "", paperPatternMarkdown: "" };
+        try {
+          context = { ...context, ...JSON.parse(localStorage.getItem("meridian-revision-context") || "{}") };
+        } catch {
+          showToast("Saved curriculum couldn't be read.");
+        }
+        $("#section-view").innerHTML = `${pageHeading("ARTICLES, PRACTICE, AND REVIEW", "Study course.", "Learn each saved curriculum topic in sequence, then check your understanding with a final assessment.", "")}<div id="study-course-content"></div>`;
+        renderStudyCourseContent(context, readStudyCourse(context));
+      }
+      async function buildStudyCourse(context, refreshAssessment = false) {
+        if (studyCourseGenerating) return;
+        if (!currentUser) {
+          showToast("Sign in to generate and save your study course.");
+          authForm("login");
+          return;
+        }
+        const topics = curriculumTopics(context.curriculum);
+        if (!topics.length) { showToast("Add a subject and curriculum in Revision Studio first."); return; }
+        if (topics.length > 20) { showToast("The course supports up to 20 curriculum topics. Combine related topics in Revision Studio first."); return; }
+        if (!localAiConfigured) {
+          showToast("Ollama wasn't detected. Meridian will build a clearly labelled offline course scaffold.");
+        }
+        const course = readStudyCourse(context) || {
+          subject: context.subject || "Your subject",
+          lessons: {},
+          assessment: null
+        };
+        course.subject = context.subject || "Your subject";
+        studyCourseGenerating = true;
+        const updateProgress = (message, completed) => {
+          const container = $("#study-course-content");
+          const status = $("#course-status", container);
+          const count = $("#course-progress-count", container);
+          const fill = $("#course-progress-fill", container);
+          if (status) status.textContent = message;
+          if (count) count.textContent = `${completed} / ${topics.length} topics`;
+          if (fill) fill.style.width = `${Math.round(completed / topics.length * 100)}%`;
+        };
+        renderStudyCourseContent(context, course);
+        try {
+          await saveRevisionContext();
+          for (let index = 0; index < topics.length; index += 1) {
+            const topic = topics[index];
+            if (course.lessons[topic.toLocaleLowerCase()]) {
+              updateProgress(`Lesson ready for “${topic}”; continuing.`, index + 1);
+              continue;
+            }
+            updateProgress(`Writing the article and exercises for “${topic}” (${index + 1} of ${topics.length})…`, index);
+            const lesson = await apiRequest("/api/study-course/lesson", {
+              method: "POST",
+              body: JSON.stringify({ topic })
+            });
+            course.lessons[topic.toLocaleLowerCase()] = lesson;
+            saveStudyCourse(context, course);
+            updateProgress(`Finished “${topic}”. Continuing to the next topic…`, index + 1);
+          }
+          if (refreshAssessment || !course.assessment) {
+            updateProgress("Preparing the summative assessment across your whole curriculum…", topics.length);
+            course.assessment = await apiRequest("/api/study-course/assessment", {
+              method: "POST",
+              body: JSON.stringify({})
+            });
+            saveStudyCourse(context, course);
+          }
+          course.statusText = "Your study course is ready. Work through each article and exercise, then open the summative assessment at the end.";
+          saveStudyCourse(context, course);
+          showToast("Your study course is ready.");
+        } catch (error) {
+          course.statusText = `Course generation stopped: ${error.message} Your completed lessons are saved; choose Continue building course to resume.`;
+          saveStudyCourse(context, course);
+        } finally {
+          studyCourseGenerating = false;
+          if (currentPage === "Study course") renderStudyCoursePage();
+        }
+      }
+      function renderRevisionPage() {
+        let context = { curriculum: "", examDate: "", subject: "", paperPatternMarkdown: "" };
+        try { context = { ...context, ...JSON.parse(localStorage.getItem("meridian-revision-context") || "{}") }; } catch { showToast("Saved revision context could not be read."); }
+        $("#section-view").innerHTML = `<div id="study-locator"></div><div id="study-pathway"></div>${pageHeading("YOUR PERSONAL STUDY SPACE", "Revision studio.", "Organize your resources and map the time you have before exams.", "")}
+          <div class="revision-layout">
+            <div class="page-stack">
+              <section class="page-card" id="study-materials">
+                <h2>1. Bring your learning materials</h2>
+                <p>Choose up to 30 PDFs, documents, images, or a .md paper-pattern guide. Nothing is uploaded until you choose to save it to your account.</p>
+                <label class="drop-zone" for="revision-page-files">${iconFile}<strong>Choose files from your device</strong><span>PDF, DOC, DOCX, Markdown and images · 30 files maximum</span><input class="file-input" id="revision-page-files" type="file" multiple accept=".pdf,.doc,.docx,.md,.markdown,.png,.jpg,.jpeg"></label>
+                <div class="file-list" id="revision-page-file-list"></div>
+                <button class="add-button" id="upload-revision-files" type="button" style="margin-top:11px">Save selected files to my account</button>
+                <div class="file-list" id="server-file-list" style="margin-top:12px"></div>
+                <div id="pattern-preview"></div>
+              </section>
+              <section class="page-card" id="curriculum-context">
+                <h2>2. Tell Meridian what you need to learn</h2>
+                <p>List units, subjects, chapters, or learning objectives. Put one topic on each line.</p>
+                <form class="form-grid" id="study-plan-form">
+                  <label class="field">Subject or course<input name="subject" maxlength="100" value="${escapeHtml(context.subject)}" placeholder="e.g. IB Biology"></label>
+                  <label class="field">Full curriculum / topics<textarea name="curriculum" rows="8" maxlength="12000" placeholder="Cell biology&#10;Genetics&#10;Ecology&#10;...">${escapeHtml(context.curriculum)}</textarea></label>
+                  <label class="field">School paper pattern (.md)<textarea name="paperPatternMarkdown" rows="7" maxlength="20000" placeholder="# Paper pattern&#10;## Section A — short answer&#10;...">${escapeHtml(context.paperPatternMarkdown)}</textarea></label>
+                  <label class="field">Exam date<input name="examDate" type="date" value="${escapeHtml(context.examDate)}"></label>
+                  <p class="field-help">Saving updates your study locator and curriculum pathway above. Your topic order is kept.</p>
+                  <button class="add-button" type="submit">Save curriculum & update pathway</button>
+                </form>
+              </section>
+            </div>
+            <aside class="page-stack">
+              <section class="page-card">
+                <h2>3. Plan revision time</h2>
+                <p>Create a revision schedule by spacing your curriculum topics across the days before your exam.</p>
+                <button class="add-button" id="build-study-plan">Build my revision schedule</button>
+                <div id="study-plan-result"></div>
+              </section>
+              <section class="page-card">
+                <h2>Local AI · Ollama</h2>
+                <p id="openai-status">${localAiConfigured ? `Connected to ${escapeHtml(localAiModel)}. Your study text is analyzed on this computer; no OpenAI subscription is needed.` : `${escapeHtml(localAiError || "Ollama wasn't detected.")} Meridian will use its offline tools unless you choose optional cloud AI.`}</p>
+                <button class="filter-chip" type="button" data-action="configure-openai">${openAiConfigured ? "Manage optional OpenAI key" : "Optional: set up OpenAI"}</button>
+              </section>
+              <section class="page-card">
+                <h2>Practice paper</h2>
+                <p>${localAiConfigured ? `Create tailored practice questions with ${escapeHtml(localAiModel)} on this computer.` : openAiConfigured ? "Create tailored questions with optional OpenAI. Meridian asks permission before sending your study context." : "Build an offline practice-question scaffold from your curriculum. No AI service is needed."}</p>
+                <label class="field">Anything to emphasize?<input id="paper-instructions" maxlength="2000" placeholder="e.g. Include more data-analysis questions"></label>
+                <button class="add-button" id="generate-paper" type="button" style="margin-top:11px">Generate practice paper</button>
+                <div id="paper-result" aria-live="polite"></div>
+              </section>
+              <section class="notice-card">${localAiConfigured ? "Your curriculum and papers stay on this computer. Meridian uses Ollama locally and does not send study text to OpenAI." : openAiConfigured ? "OpenAI is used only after a separate confirmation for each request and may incur API charges. Otherwise, Meridian uses its offline tools." : "Your curriculum and papers stay on this computer. The offline builder makes question prompts from your topics; it does not use a cloud AI."}</section>
+            </aside>
+          </div>`;
+        renderStudyLocator(context);
+        renderStudyPathway(context);
+        const fileInput = $("#revision-page-files");
+        fileInput.addEventListener("change", async () => {
+          const files = [...fileInput.files];
+          if (files.length > 30) {
+            fileInput.value = "";
+            revisionFiles = [];
+            $("#revision-page-file-list").innerHTML = "";
+            showToast("Choose up to 30 files at a time.");
+            return;
+          }
+          revisionFiles = files;
+          $("#revision-page-file-list").innerHTML = files.map(file => `<div class="file-chip">${iconFile}<span>${escapeHtml(file.name)} · ${Math.max(1, Math.ceil(file.size / 1024))} KB</span></div>`).join("");
+          const pattern = files.find(file => /\.md(?:own)?$/i.test(file.name));
+          const preview = $("#pattern-preview");
+          if (preview) preview.innerHTML = "";
+          if (pattern && preview) {
+            try {
+              const text = (await pattern.text()).slice(0, 12000);
+              if (!preview.isConnected) return;
+              const markdownField = $('#study-plan-form [name="paperPatternMarkdown"]');
+              if (markdownField) markdownField.value = text;
+              preview.innerHTML = `<div class="page-card" style="margin-top:12px;background:var(--surface-soft)"><h2>Paper pattern preview</h2><pre style="max-height:160px;overflow:auto;white-space:pre-wrap;color:var(--muted);font:10px/1.6 var(--font-body)">${escapeHtml(text)}</pre></div>`;
+            } catch {
+              showToast("This Markdown file couldn't be read in your browser.");
+            }
+          }
+        });
+        $("#study-plan-form").addEventListener("submit", async event => {
+          event.preventDefault();
+          try {
+            const updatedContext = await saveRevisionContext();
+            renderStudyLocator(updatedContext);
+            renderStudyPathway(updatedContext);
+            showToast(currentUser ? "Study context saved to your account." : "Study context saved on this device.");
+          } catch (error) {
+            showToast(`Study context wasn't saved: ${error.message}`);
+          }
+        });
+        $("#build-study-plan").addEventListener("click", buildStudyPlan);
+        $("#upload-revision-files").addEventListener("click", uploadRevisionFiles);
+        $("#generate-paper").addEventListener("click", generatePracticePaper);
+        void renderStoredFiles();
+      }
+      async function saveRevisionContext() {
+        const form = $("#study-plan-form");
+        const data = new FormData(form);
+        const context = {
+          curriculum: String(data.get("curriculum")).trim(),
+          examDate: String(data.get("examDate")),
+          subject: String(data.get("subject")).trim(),
+          paperPatternMarkdown: String(data.get("paperPatternMarkdown")).trim()
+        };
+        if (currentUser) await apiRequest("/api/revision/context", { method: "PUT", body: JSON.stringify(context) });
+        try { localStorage.setItem("meridian-revision-context", JSON.stringify(context)); }
+        catch (error) {
+          if (!currentUser) throw new Error("The browser couldn't save your study context.");
+          showToast("The account copy is saved; this browser couldn't cache a local copy.");
+        }
+        return context;
+      }
+      async function renderStoredFiles() {
+        const list = $("#server-file-list");
+        if (!list || !currentUser) return;
+        try {
+          const result = await apiRequest("/api/revision/files");
+          storedFiles = result.files;
+          if (!list.isConnected) return;
+          list.innerHTML = storedFiles.length ? `<div class="field-help">Saved in your account on this server</div>${storedFiles.map(file => `<div class="file-chip">${iconFile}<span>${escapeHtml(file.name)} · ${Math.max(1, Math.ceil(file.size / 1024))} KB</span><button class="text-button" type="button" data-delete-server-file="${file.id}">Remove</button></div>`).join("")}` : '<div class="field-help">No files saved to your account yet.</div>';
+        } catch (error) {
+          if (list.isConnected) list.innerHTML = `<div class="field-help">Files couldn't be loaded: ${escapeHtml(error.message)}</div>`;
+        }
+      }
+      async function uploadRevisionFiles() {
+        if (!currentUser) { showToast("Sign in first to save revision files to your account."); return; }
+        if (!revisionFiles.length) { showToast("Choose at least one file to upload."); return; }
+        const total = revisionFiles.reduce((sum, file) => sum + file.size, 0);
+        if (total > 20 * 1024 * 1024 || revisionFiles.some(file => file.size > 5 * 1024 * 1024)) {
+          showToast("Each file must be 5 MB or less and a batch may not exceed 20 MB.");
+          return;
+        }
+        const button = $("#upload-revision-files");
+        button.disabled = true;
+        try {
+          const files = await Promise.all(revisionFiles.map(async file => {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            let binary = "";
+            for (let offset = 0; offset < bytes.length; offset += 32_768) binary += String.fromCharCode(...bytes.subarray(offset, offset + 32_768));
+            return { name: file.name, base64: btoa(binary) };
+          }));
+          const result = await apiRequest("/api/revision/files", { method: "POST", body: JSON.stringify({ files }) });
+          storedFiles = [...storedFiles, ...result.files];
+          await renderStoredFiles();
+          $("#revision-page-file-list").innerHTML = "";
+          $("#revision-page-files").value = "";
+          revisionFiles = [];
+          showToast(`${result.files.length} file${result.files.length === 1 ? "" : "s"} saved privately to your account.`);
+        } catch (error) {
+          showToast(`Upload failed: ${error.message}`);
+        } finally {
+          if (button.isConnected) button.disabled = false;
+        }
+      }
+      async function analyzeTaskFiles() {
+        const input = $("#task-import-files");
+        const result = $("#task-import-result");
+        if (!currentUser) {
+          showToast("Sign in to analyze and save assignment tasks.");
+          authForm("login");
+          return;
+        }
+        const selectedFiles = [...(input?.files || [])];
+        if (!selectedFiles.length) { showToast("Choose at least one task file."); return; }
+        if (selectedFiles.length > 30 || selectedFiles.some(file => file.size > 5 * 1024 * 1024) ||
+          selectedFiles.reduce((sum, file) => sum + file.size, 0) > 20 * 1024 * 1024) {
+          showToast("Choose up to 30 files; each must be 5 MB or less and the batch 20 MB or less.");
+          return;
+        }
+        const button = $("#analyze-task-files");
+        button.disabled = true;
+        result.textContent = "Reading assignment text and identifying tasks on this computer…";
+        try {
+          const files = await Promise.all(selectedFiles.map(async file => {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            let binary = "";
+            for (let offset = 0; offset < bytes.length; offset += 32_768) binary += String.fromCharCode(...bytes.subarray(offset, offset + 32_768));
+            return { name: file.name, base64: btoa(binary) };
+          }));
+          const response = await apiRequest("/api/tasks/analyze", {
+            method: "POST",
+            body: JSON.stringify({ files })
+          });
+          const additions = response.tasks.filter(task =>
+            !tasks.some(existing => existing.title.toLowerCase() === task.title.toLowerCase() &&
+              existing.subject.toLowerCase() === task.subject.toLowerCase())
+          ).map(task => ({
+            ...task,
+            due: task.dueDate ? friendlyDate(task.dueDate) : "No date yet",
+            done: false
+          }));
+          tasks = [...additions, ...tasks];
+          if (additions.length) saveTasks();
+          refreshCurrentPage();
+          input.value = "";
+          const warnings = response.warnings.map(item => `${item.file}: ${item.message}`);
+          const analyzer = response.mode === "ollama"
+            ? `Analyzed locally with ${response.model}.`
+            : response.mode === "offline-fallback"
+              ? `Ollama wasn't available (${response.fallbackReason}). Used the offline task reader.`
+              : "Analyzed with the offline task reader.";
+          const summary = additions.length
+            ? `Added ${additions.length} task${additions.length === 1 ? "" : "s"} automatically. ${analyzer} Subject, effort, and duration are estimates.`
+            : `No new tasks were identified. ${analyzer} Try a text-based file with a clear assignment title or action.`;
+          $("#task-import-result").innerHTML = `${escapeHtml(summary)}${warnings.length ? `<br>${warnings.map(escapeHtml).join("<br>")}` : ""}`;
+          showToast(additions.length ? `${additions.length} assignment task${additions.length === 1 ? "" : "s"} added.` : "No new tasks found; see the import note.");
+        } catch (error) {
+          result.textContent = `Task import failed: ${error.message}`;
+        } finally {
+          if (button.isConnected) button.disabled = false;
+        }
+      }
+      async function removeStoredFile(id) {
+        if (!currentUser) return;
+        try {
+          await apiRequest(`/api/revision/files/${encodeURIComponent(id)}`, { method: "DELETE", body: "{}" });
+          await renderStoredFiles();
+          showToast("Study file removed.");
+        } catch (error) {
+          showToast(`File couldn't be removed: ${error.message}`);
+        }
+      }
+      async function generatePracticePaper() {
+        if (!currentUser) { showToast("Sign in before creating a private practice paper."); return; }
+        if (!localAiConfigured && openAiConfigured && !(await confirmOpenAiUse("revision"))) {
+          $("#paper-result").innerHTML = '<p class="field-help">Cancelled. Your study materials were not sent to OpenAI.</p>';
+          return;
+        }
+        const button = $("#generate-paper");
+        const result = $("#paper-result");
+        button.disabled = true;
+        result.innerHTML = `<p class="field-help">${localAiConfigured ? `Preparing your study context for ${escapeHtml(localAiModel)} on this computer…` : "Preparing your study context…"}</p>`;
+        try {
+          await saveRevisionContext();
+          const response = await apiRequest("/api/revision/paper", {
+            method: "POST",
+            body: JSON.stringify({ instructions: $("#paper-instructions").value })
+          });
+          const label = response.mode === "openai"
+            ? `Generated with OpenAI (${response.model}).`
+            : response.mode === "ollama"
+              ? `Generated with your local ${response.model} model.`
+              : response.mode === "offline-fallback"
+                ? `Ollama wasn't available (${response.fallbackReason}). Used the offline practice builder; these are prompts, not AI-generated answers.`
+                : "Created with the offline practice builder; these are question prompts, not AI-generated answers.";
+          result.innerHTML = `<section class="page-card" style="margin-top:14px"><h2>Your practice paper</h2><p>${escapeHtml(label)} Check the questions against your teacher's guidance.</p><pre style="max-height:480px;overflow:auto;white-space:pre-wrap;color:var(--ink);font:11px/1.7 var(--font-body)">${escapeHtml(response.paper)}</pre></section>`;
+        } catch (error) {
+          result.innerHTML = `<p class="field-help" role="alert">${escapeHtml(error.message)}</p>`;
+        } finally {
+          if (button.isConnected) button.disabled = false;
+        }
+      }
+      async function buildStudyPlan() {
+        const form = $("#study-plan-form");
+        if (!form) return;
+        const data = new FormData(form);
+        const subject = String(data.get("subject")).trim() || "Revision";
+        const topics = String(data.get("curriculum")).split(/\n|,|;/).map(topic => topic.trim()).filter(Boolean);
+        const examValue = String(data.get("examDate"));
+        const exam = new Date(`${examValue}T12:00:00`);
+        const days = Math.ceil((exam - new Date(`${isoDate(new Date())}T12:00:00`)) / 86400000);
+        if (!topics.length) { showToast("Add at least one curriculum topic first."); return; }
+        if (!examValue || !Number.isFinite(exam.getTime()) || days < 0) { showToast("Choose an exam date today or later."); return; }
+        try {
+          const context = await saveRevisionContext();
+          renderStudyLocator(context);
+          renderStudyPathway(context);
+        } catch (error) {
+          showToast(`Revision schedule wasn't saved: ${error.message}`);
+          return;
+        }
+        const scheduled = topics.slice(0, 60).map((topic, index, list) => {
+          const offset = list.length === 1 ? 0 : Math.floor(index * days / list.length);
+          const date = new Date();
+          date.setDate(date.getDate() + offset);
+          const dueDate = isoDate(date);
+          return { id: Date.now() + index, title: `Revise: ${topic}`, subject, due: friendlyDate(dueDate), dueDate, difficulty: "Medium", done: false };
+        });
+        tasks = [...scheduled, ...tasks];
+        saveTasks();
+        drawTasks();
+        makeCalendar();
+        $("#study-plan-result").innerHTML = `<p>Your ${scheduled.length} topic${scheduled.length === 1 ? "" : "s"} have been added to Tasks and spaced across ${Math.max(1, days + 1)} day${days === 0 ? "" : "s"}.</p><button class="text-button" data-nav="My tasks">View revision tasks →</button>`;
+        showToast("Your local revision schedule is ready.");
+      }
+      function renderInsightsPage() {
+        const done = tasks.filter(task => task.done).length;
+        const open = tasks.length - done;
+        const subjects = [...new Set(tasks.map(task => task.subject))];
+        const subjectRows = subjects.length ? subjects.map(subject => {
+          const total = tasks.filter(task => task.subject === subject).length;
+          const complete = tasks.filter(task => task.subject === subject && task.done).length;
+          const rate = Math.round(complete / total * 100);
+          return `<div class="task-insight-row"><span class="insight-name">${escapeHtml(subject)}</span><span class="insight-meter"><i style="width:${rate}%"></i></span><span class="insight-count">${complete}/${total}</span></div>`;
+        }).join("") : '<p>Add a task to begin seeing your progress.</p>';
+        const days = Array.from({ length: 7 }, (_, index) => {
+          const date = new Date();
+          date.setDate(date.getDate() - (6 - index));
+          const count = tasks.filter(task => task.done && task.completedAt && new Date(task.completedAt).toDateString() === date.toDateString()).length;
+          return { label: new Intl.DateTimeFormat("en", { weekday: "short" }).format(date), count };
+        });
+        const maximum = Math.max(1, ...days.map(day => day.count));
+        const chart = days.map(day => `<div class="chart-column"><div class="chart-bar" style="height:${Math.max(4, day.count / maximum * 100)}%" title="${day.count} completed"></div><span class="chart-day">${day.label}</span></div>`).join("");
+        $("#section-view").innerHTML = `${pageHeading("PROGRESS YOU CAN FEEL", "Your study insights.", "A reflection on the tasks and focus sessions you've logged on this device.", "")}<div class="stats"><article class="stat"><div><div class="stat-label">Tasks completed</div><div class="stat-value">${done}</div></div></article><article class="stat"><div><div class="stat-label">Still on your list</div><div class="stat-value">${open}</div></div></article><article class="stat"><div><div class="stat-label">Focus sessions</div><div class="stat-value">${completedSessions}</div></div></article></div><div class="page-grid"><section class="page-card"><h2>Tasks completed this week</h2><p>Daily totals from your locally saved task list.</p><div class="chart" role="img" aria-label="Completed tasks by day this week">${chart}</div></section><aside class="page-stack"><section class="page-card"><h2>By subject</h2><p>Completed tasks compared to your total.</p>${subjectRows}</section><section class="page-card"><h2>A note on progress</h2><p>Rest, changing plans, and asking for help are all part of learning. These numbers are just a mirror—not a grade.</p></section></aside></div>`;
+      }
+      function setPage(name) {
+        const pageName = name === "Overview" ? "Dashboard" : name;
+        currentPage = pageName;
+        const dashboard = $("#dashboard-view");
+        const section = $("#section-view");
+        dashboard.hidden = pageName !== "Dashboard";
+        section.hidden = pageName === "Dashboard";
+        $("#breadcrumb-current").textContent = pageName === "Dashboard" ? "Overview" : pageName;
+        $$(".nav-link[data-nav]").forEach(button => button.classList.toggle("active", button.dataset.nav === pageName));
+        if (pageName === "Dashboard") {
+          document.title = "Meridian — your student workspace";
+          return;
+        }
+        document.title = `${pageName} — Meridian`;
+        if (pageName === "My tasks") renderTasksPage();
+        else if (pageName === "Calendar") renderCalendarPage();
+        else if (pageName === "Focus room") renderFocusPage();
+        else if (pageName === "Study course") renderStudyCoursePage();
+        else if (pageName === "Revision studio") renderRevisionPage();
+        else if (pageName === "Study insights") renderInsightsPage();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      function makeCalendar() {
+        const now = new Date();
+        const weekday = new Intl.DateTimeFormat("en", { weekday: "long" }).format(now);
+        $("#date-label").textContent = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(now);
+        $("#greeting-label").textContent = `${weekday.toUpperCase()}, A FRESH START`;
+      }
+      function showModal(title, description, body) {
+        $("#modal").innerHTML = `<div class="modal-head"><div><h2 id="modal-title">${title}</h2><p>${description}</p></div><button class="close-button" data-close aria-label="Close dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>${body}`;
+        $("#modal-backdrop").classList.add("open");
+        $("[data-close]").focus();
+      }
+      function closeModal() { $("#modal-backdrop").classList.remove("open"); }
+      function refreshCurrentPage() {
+        drawTasks();
+        makeCalendar();
+        if (currentPage === "My tasks") renderTasksPage();
+        else if (currentPage === "Calendar") renderCalendarPage();
+        else if (currentPage === "Study course") renderStudyCoursePage();
+        else if (currentPage === "Study insights") renderInsightsPage();
+        else if (currentPage === "Revision studio") renderRevisionPage();
+      }
+      function taskForm(prefillDate = "") {
+        showModal("Make it manageable.", "Add a task and choose the effort it needs.", `<form class="form-grid" id="task-form"><label class="field">What needs doing?<input name="title" required maxlength="100" placeholder="e.g. Review biology notes" autofocus></label><label class="field">Subject<input name="subject" required maxlength="35" placeholder="e.g. Biology"></label><label class="field">Due date<input name="dueDate" type="date" value="${escapeHtml(prefillDate)}"></label><label class="field">How does it feel?<select name="difficulty"><option>Low</option><option selected>Medium</option><option>High</option></select></label><button class="add-button form-submit" type="submit">Add to my day</button></form>`);
+        $("#task-form").addEventListener("submit", event => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const dueDate = String(data.get("dueDate") || "");
+          tasks.unshift({ id: Date.now(), title: String(data.get("title")).trim(), subject: String(data.get("subject")).trim(), due: dueDate ? friendlyDate(dueDate) : "No date yet", dueDate, difficulty: data.get("difficulty"), done: false });
+          saveTasks();
+          refreshCurrentPage();
+          closeModal();
+          showToast("Your task is in. One step at a time.");
+        });
+      }
+      function authForm(mode = "login") {
+        if (currentUser) {
+          showModal("You're signed in.", `Your tasks and revision context are saved to this Meridian server as ${escapeHtml(currentUser.email)}.`, '<button class="filter-chip" id="logout-button" type="button">Sign out</button>');
+          $("#logout-button").addEventListener("click", async () => {
+            try { await apiRequest("/api/auth/logout", { method: "POST", body: "{}" }); }
+            catch (error) { showToast(`Sign out failed: ${error.message}`); return; }
+            currentUser = null;
+            tasks = guestTasks.map(task => ({ ...task }));
+            storeLocalTasks();
+            try { localStorage.removeItem("meridian-revision-context"); }
+            catch { showToast("Signed out, but revision context couldn't be cleared from this browser."); }
+            updateAccountLabel();
+            closeModal();
+            showWelcome();
+            refreshCurrentPage();
+            showToast("Signed out. Your guest tasks are back on this device.");
+          });
+          return;
+        }
+        const signingUp = mode === "signup";
+        const title = signingUp ? "Create your student account." : "Welcome back.";
+        const body = `<form class="form-grid" id="auth-form" data-mode="${mode}"><label class="field">Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@school.com"></label><label class="field">Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="${signingUp ? "new-password" : "current-password"}" placeholder="At least 8 characters"></label><p class="field-help">This Meridian installation stores your account and study data on this computer; it does not sync to other devices. Passwords are hashed and never saved in browser storage.</p><p id="auth-error" class="field-help" role="alert"></p><button class="add-button form-submit" type="submit">${signingUp ? "Create account" : "Sign in"}</button></form><button class="text-button" id="switch-auth-mode" type="button">${signingUp ? "Already have an account? Sign in" : "New to Meridian? Create an account"}</button>`;
+        showModal(title, signingUp ? "Your planner and study context stay on this computer." : "Sign in to the Meridian account on this computer.", body);
+        $("#switch-auth-mode").addEventListener("click", () => authForm(signingUp ? "login" : "signup"));
+        $("#auth-form").addEventListener("submit", async event => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const data = new FormData(form);
+          const submit = $('button[type="submit"]', form);
+          submit.disabled = true;
+          try {
+            const result = await apiRequest(`/api/auth/${signingUp ? "signup" : "login"}`, {
+              method: "POST",
+              body: JSON.stringify({ email: data.get("email"), password: data.get("password") })
+            });
+            currentUser = result.user;
+            updateAccountLabel();
+            await loadAccountData();
+            closeModal();
+            setSignedInExperience(true);
+            showToast(signingUp ? "Your Meridian account is ready." : "You're signed in. Your workspace is synced.");
+          } catch (error) {
+            $("#auth-error").textContent = error.message;
+            submit.disabled = false;
+          }
+        });
+      }
+      function formatTime(seconds) {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const remaining = seconds % 60;
+        return hours > 0 ? `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}` : `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
+      }
+      function drawTimer() {
+        const reading = timerMode === "stopwatch" ? timerElapsed : timerRemaining;
+        const percent = timerMode === "stopwatch" ? (timerElapsed % 60) / 60 * 100 : timerDuration > 0 ? (1 - timerRemaining / timerDuration) * 100 : 0;
+        const readingText = formatTime(reading);
+        const note = timerMode === "pomodoro" ? (pomodoroIsBreak ? "Rest is part of the work." : "A quiet moment, just for you.") : timerMode === "stopwatch" ? "Notice where your time goes." : "Choose a little time for yourself.";
+        const caption = timerMode === "stopwatch" ? "TIME ELAPSED" : timerMode === "pomodoro" && pomodoroIsBreak ? "REST TIME" : "FOCUS TIME";
+        const hint = timerMode === "pomodoro" ? "25 min focus · 5 min rest" : timerMode === "stopwatch" ? "No rush. Stop whenever you need." : `${formatTime(timerDuration)} timer · your time, your way.`;
+        const startLabel = timerRunning ? "Pause session" : timerComplete ? "Start again" : timerMode === "pomodoro" && pomodoroIsBreak ? "Start break" : "Start focus";
+        const focusTotal = $("#focus-total");
+        if (focusTotal) focusTotal.textContent = completedSessions;
+        $$("#timer-reading, [data-timer-part='reading']").forEach(node => { node.textContent = timerComplete ? "00:00" : readingText; });
+        $$("#timer-ring, [data-timer-part='ring']").forEach(node => {
+          node.style.setProperty("--progress", `${Math.min(100, percent)}%`);
+          node.setAttribute("aria-label", `${readingText} ${timerMode === "stopwatch" ? "elapsed" : "remaining"}`);
+        });
+        $$("#timer-mode-note, [data-timer-part='note']").forEach(node => { node.textContent = note; });
+        $$("#timer-caption, [data-timer-part='caption']").forEach(node => { node.textContent = caption; });
+        $$("#timer-hint, [data-timer-part='hint']").forEach(node => { node.textContent = hint; });
+        $$("#timer-start, [data-timer-action='toggle']").forEach(node => { node.textContent = startLabel; });
+        $$(".mode-button").forEach(button => {
+          const active = button.dataset.mode === timerMode;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-selected", String(active));
+        });
+        focusChannel?.postMessage({
+          type: "state",
+          state: {
+            mode: timerMode,
+            remaining: timerRemaining,
+            duration: timerDuration,
+            elapsed: timerElapsed,
+            running: timerRunning,
+            complete: timerComplete,
+            onBreak: pomodoroIsBreak
+          }
+        });
+        syncBlockingState();
+      }
+      function syncBlockingState(force = false) {
+        const bridge = window.meridianDesktop?.updateFocusState;
+        if (!bridge) return;
+        const state = { sites: blockedSites, active: timerRunning };
+        const signature = JSON.stringify(state);
+        if (force || signature !== lastBlockingState) {
+          lastBlockingState = signature;
+          void bridge(state).catch(error => showToast(`Website blocking couldn't be updated: ${error.message}`));
+        }
+        if (timerRunning && !blockingHeartbeat) {
+          blockingHeartbeat = setInterval(() => {
+            void bridge({ sites: blockedSites, active: timerRunning }).catch(error => showToast(`Website blocking couldn't be updated: ${error.message}`));
+          }, 5000);
+        } else if (!timerRunning && blockingHeartbeat) {
+          clearInterval(blockingHeartbeat);
+          blockingHeartbeat = null;
+        }
+      }
+      function selectMode(mode) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+        timerComplete = false;
+        timerMode = mode;
+        timerElapsed = 0;
+        pomodoroIsBreak = false;
+        timerDuration = mode === "pomodoro" ? 25 * 60 : mode === "timer" ? 5 * 60 : 0;
+        timerRemaining = timerDuration;
+        drawTimer();
+      }
+      function startTimer() {
+        setTimerRunning(!timerRunning);
+      }
+      function setTimerRunning(running) {
+        if (timerComplete && timerMode !== "stopwatch") {
+          timerComplete = false;
+          timerRemaining = timerDuration;
+        }
+        if (timerRunning === running) return;
+        timerRunning = running;
+        if (timerRunning) {
+          timerInterval = setInterval(() => {
+            if (timerMode === "stopwatch") timerElapsed += 1;
+            else if (timerRemaining > 0) timerRemaining -= 1;
+            if (timerMode !== "stopwatch" && timerRemaining <= 0) {
+              timerRemaining = 0;
+              timerRunning = false;
+              clearInterval(timerInterval);
+              timerInterval = null;
+              if (timerMode === "pomodoro") {
+                if (!pomodoroIsBreak) {
+                  completedSessions += 1;
+                  try { localStorage.setItem("meridian-sessions", String(completedSessions)); }
+                  catch { showToast("Focus session completed; session history couldn't be saved."); }
+                  const sessionCount = $("#focus-session-count");
+                  if (sessionCount) sessionCount.textContent = completedSessions;
+                  if (currentPage === "Study insights") renderInsightsPage();
+                }
+                pomodoroIsBreak = !pomodoroIsBreak;
+                timerDuration = pomodoroIsBreak ? 5 * 60 : 25 * 60;
+                timerRemaining = timerDuration;
+                showToast(pomodoroIsBreak ? "Focus session complete. Take a gentle break." : "Break complete. Ready for another focus session?");
+              } else {
+                timerComplete = true;
+                showToast("Your timer is complete. Take a gentle break.");
+              }
+            }
+            drawTimer();
+          }, 1000);
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        drawTimer();
+        if (timerRunning && timerMode !== "stopwatch" && window.meridianDesktop) {
+          void window.meridianDesktop.openFocusWindow().catch(error => showToast(`Focus window couldn't be opened: ${error.message}`));
+        }
+      }
+      function resetTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+        timerComplete = false;
+        timerElapsed = 0;
+        pomodoroIsBreak = false;
+        if (timerMode === "pomodoro") timerDuration = 25 * 60;
+        timerRemaining = timerDuration;
+        drawTimer();
+      }
+      function openCustomTimerForm() {
+        showModal("Choose your focus time.", "Set a countdown from 1 to 180 minutes.", '<form class="form-grid" id="custom-timer-form"><label class="field">Minutes<input name="minutes" type="number" min="1" max="180" step="1" value="30" required autofocus></label><p class="field-help" id="custom-timer-error" role="alert"></p><button class="add-button form-submit" type="submit">Set custom timer</button></form>');
+        $("#custom-timer-form input").focus();
+        $("#custom-timer-form").addEventListener("submit", event => {
+          event.preventDefault();
+          const minutes = Number(new FormData(event.currentTarget).get("minutes"));
+          if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180) {
+            $("#custom-timer-error").textContent = "Enter a whole number from 1 to 180.";
+            return;
+          }
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerMode = "timer";
+          timerDuration = minutes * 60;
+          timerRemaining = timerDuration;
+          timerElapsed = 0;
+          timerComplete = false;
+          timerRunning = false;
+          pomodoroIsBreak = false;
+          $$(".preset-button").forEach(button => button.classList.toggle("active", button.dataset.preset === "custom"));
+          closeModal();
+          drawTimer();
+        });
+      }
+
+      async function openToddle() {
+        if (!window.meridianDesktop) {
+          showToast("Open Toddle from the Meridian desktop app to use permission-based page reading.");
+          return;
+        }
+        try {
+          await window.meridianDesktop.openToddleSession();
+          showToast("Toddle opened in a separate Meridian window. Ask before sharing a page with AI.");
+        } catch (error) {
+          showToast(`Toddle couldn't be opened: ${error.message}`);
+        }
+      }
+      async function confirmOpenAiUse(purpose) {
+        const detail = purpose === "toddle"
+          ? "This sends visible text from the Toddle page you approved to OpenAI. Your API account may be charged. Cancel sends no page text."
+          : "This sends your saved curriculum, paper-pattern guide, readable uploaded PDF/Markdown text, and extra instructions to OpenAI. Your API account may be charged. Cancel sends no study materials.";
+        if (window.meridianDesktop?.confirmOpenAiUse) return window.meridianDesktop.confirmOpenAiUse(purpose);
+        return window.confirm(`${detail}\n\nContinue and send this text to OpenAI?`);
+      }
+      async function refreshAiConfiguration() {
+        const health = await apiRequest("/api/health");
+        openAiConfigured = health.openAiConfigured === true;
+        localAiConfigured = health.localAiConfigured === true;
+        localAiModel = health.localAiModel || "";
+        localAiError = health.localAiError || "";
+      }
+      function openAiSettings() {
+        if (!window.meridianDesktop?.saveOpenAiKey) {
+          showToast("OpenAI key setup is available in the Meridian desktop app, not the web preview.");
+          return;
+        }
+        const body = `<p class="field-help">Your key is encrypted with Windows/macOS secure storage and is never saved in browser storage. API requests go to OpenAI only after a separate confirmation each time. OpenAI may charge your API account.</p><form class="form-grid" id="openai-key-form"><label class="field">OpenAI API key<input name="apiKey" type="password" required autocomplete="off" spellcheck="false" maxlength="500" placeholder="sk-…" autofocus></label><p class="field-help" id="openai-key-error" role="alert"></p><button class="add-button form-submit" type="submit">Encrypt and save key</button></form>${openAiConfigured ? '<button class="text-button" id="remove-openai-key" type="button">Remove saved key</button>' : ""}`;
+        showModal("Connect OpenAI.", "Optional cloud AI for tailored practice papers and Toddle summaries.", body);
+        $("#openai-key-form").addEventListener("submit", async event => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const input = form.elements.apiKey;
+          const submit = $('button[type="submit"]', form);
+          submit.disabled = true;
+          try {
+            await window.meridianDesktop.saveOpenAiKey(input.value);
+            input.value = "";
+            await refreshAiConfiguration();
+            closeModal();
+            if (currentPage === "Revision studio") renderRevisionPage();
+            showToast("OpenAI key encrypted and saved. Meridian will ask before every cloud request.");
+          } catch (error) {
+            $("#openai-key-error").textContent = error.message;
+            submit.disabled = false;
+          }
+        });
+        $("#remove-openai-key")?.addEventListener("click", async () => {
+          try {
+            await window.meridianDesktop.clearOpenAiKey();
+            await refreshAiConfiguration();
+            closeModal();
+            if (currentPage === "Revision studio") renderRevisionPage();
+            showToast("Saved OpenAI key removed. Offline tools remain available.");
+          } catch (error) {
+            $("#openai-key-error").textContent = error.message;
+          }
+        });
+      }
+      async function inspectToddlePage(button) {
+        if (!window.meridianDesktop) {
+          showToast("Toddle page reading is available in the Meridian desktop app.");
+          return;
+        }
+        const result = $("#toddle-ai-result");
+        button.disabled = true;
+        result.innerHTML = '<p class="field-help">Waiting for your permission. Nothing is read until you approve.</p>';
+        try {
+          const page = await window.meridianDesktop.readToddlePage();
+          if (!page.allowed) {
+            result.innerHTML = "";
+            showToast(page.reason || "No page text was read.");
+            return;
+          }
+          if (!page.text.trim()) throw new Error("No readable task text was visible on this page.");
+          if (!localAiConfigured && openAiConfigured && !(await confirmOpenAiUse("toddle"))) {
+            result.innerHTML = '<p class="field-help">Cancelled. The approved page text was not sent to OpenAI.</p>';
+            return;
+          }
+          result.innerHTML = `<p class="field-help">${localAiConfigured ? `Analyzing your approved page text locally with ${escapeHtml(localAiModel)}…` : openAiConfigured ? "Sending your approved page text to OpenAI after your approval…" : "Checking the approved page text on this computer…"}</p>`;
+          const summary = await apiRequest("/api/revision/toddle", {
+            method: "POST",
+            body: JSON.stringify({ text: page.text })
+          });
+          const suggestions = summary.tasks || [];
+          const additions = suggestions.filter(task =>
+            !tasks.some(existing => existing.title.toLowerCase() === task.title.toLowerCase() &&
+              existing.subject.toLowerCase() === (task.subject || "Unclassified").toLowerCase())
+          ).map(task => ({
+            ...task,
+            id: `toddle-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            subject: task.subject || "Unclassified",
+            due: task.dueDate ? friendlyDate(task.dueDate) : task.dueDateText ? `Due ${task.dueDateText}` : "From Toddle",
+            dueDate: task.dueDate || "",
+            difficulty: task.difficulty || "Medium",
+            done: false
+          }));
+          tasks = [...additions, ...tasks];
+          if (additions.length) saveTasks();
+          drawTasks();
+          drawCalendarPage();
+          const reader = summary.mode === "openai" ? `OpenAI (${summary.model})` : summary.model;
+          const resultContainer = $("#toddle-ai-result");
+          const fallbackNote = summary.fallbackReason ? ` Ollama wasn't available (${escapeHtml(summary.fallbackReason)}), so the offline reader was used.` : "";
+          resultContainer.innerHTML = `<section class="page-card" style="margin-top:14px;background:var(--surface-soft)"><h2>Tasks read from Toddle</h2><p>Checked with ${escapeHtml(reader)} · ${escapeHtml(new URL(page.url).hostname)}.${fallbackNote} ${additions.length ? `${additions.length} new task${additions.length === 1 ? "" : "s"} added automatically.` : "No new tasks to add."} Check the estimated details in My tasks.</p>${suggestions.length ? `<div class="task-list">${suggestions.map(task => `<div class="task-row"><div class="task-main"><div class="task-name">${escapeHtml(task.title)}</div><div class="task-meta">${escapeHtml(task.subject || "Subject unclear")} · ${escapeHtml(task.difficulty || "Medium")} effort · ~${Number.isInteger(task.estimatedMinutes) ? task.estimatedMinutes : 45} min · ${escapeHtml(task.dueDateText || "Due date not detected")}</div></div></div>`).join("")}</div>` : `<pre style="white-space:pre-wrap;color:var(--ink);font:11px/1.7 var(--font-body)">${escapeHtml(summary.summary)}</pre>`}</section>`;
+        } catch (error) {
+          result.innerHTML = `<p class="field-help" role="alert">${escapeHtml(error.message)}</p>`;
+        } finally {
+          if (button.isConnected) button.disabled = false;
+        }
+      }
+
+      document.addEventListener("click", event => {
+        const target = event.target.closest("button");
+        if (!target) return;
+        if (target.dataset.task) {
+          const task = tasks.find(item => String(item.id) === target.dataset.task);
+          if (task) {
+            task.done = !task.done;
+            if (task.done) task.completedAt = new Date().toISOString();
+            else delete task.completedAt;
+            saveTasks();
+            refreshCurrentPage();
+          }
+        }
+        if (target.dataset.deleteTask) {
+          tasks = tasks.filter(task => String(task.id) !== target.dataset.deleteTask);
+          saveTasks();
+          refreshCurrentPage();
+          showToast("Task removed.");
+        }
+        if (target.dataset.filter) {
+          activeTaskFilter = target.dataset.filter;
+          drawTaskPage();
+        }
+        if (target.dataset.nav) {
+          setPage(target.dataset.nav);
+        }
+        if (target.dataset.action === "add-task") taskForm();
+        if (target.dataset.action === "add-calendar-task") taskForm(selectedCalendarDate);
+        if (target.dataset.action === "connect-toddle") void openToddle();
+        if (target.dataset.action === "ask-toddle-ai") void inspectToddlePage(target);
+        if (target.dataset.action === "configure-openai") openAiSettings();
+        if (target.dataset.calendarStep) {
+          calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + Number(target.dataset.calendarStep), 1);
+          drawCalendarPage();
+        }
+        if (target.hasAttribute("data-calendar-today")) {
+          calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+          selectedCalendarDate = isoDate(new Date());
+          drawCalendarPage();
+        }
+        if (target.dataset.calendarDate) {
+          selectedCalendarDate = target.dataset.calendarDate;
+          drawCalendarPage();
+        }
+        if (target.dataset.mode) selectMode(target.dataset.mode);
+        if (target.dataset.timerAction === "toggle") startTimer();
+        if (target.dataset.timerAction === "reset" || target.id === "timer-reset") resetTimer();
+        if (target.dataset.preset) {
+          if (target.dataset.preset === "custom") {
+            openCustomTimerForm();
+            return;
+          }
+          timerDuration = Number(target.dataset.preset) * 60;
+          timerMode = "timer";
+          timerRemaining = timerDuration;
+          timerElapsed = 0;
+          timerComplete = false;
+          timerRunning = false;
+          pomodoroIsBreak = false;
+          $$(".preset-button").forEach(button => button.classList.toggle("active", button === target));
+          drawTimer();
+        }
+        if (target.dataset.removeSite !== undefined) {
+          blockedSites.splice(Number(target.dataset.removeSite), 1);
+          try { localStorage.setItem("meridian-focus-sites", JSON.stringify(blockedSites)); }
+          catch { showToast("The website reminder list couldn't be saved."); }
+          drawBlockedSites();
+          syncBlockingState(true);
+        }
+        if (target.dataset.deleteServerFile) void removeStoredFile(target.dataset.deleteServerFile);
+      });
+      $("#open-task").addEventListener("click", () => taskForm());
+      $("#account-button").addEventListener("click", authForm);
+      $("#extension-button").addEventListener("click", () => setPage("Focus room"));
+      $("#hero-focus").addEventListener("click", () => { setPage("Focus room"); if (!timerRunning) startTimer(); });
+      $("#welcome-signup").addEventListener("click", () => authForm("signup"));
+      $("#welcome-login").addEventListener("click", () => authForm("login"));
+      $("#welcome-login-secondary").addEventListener("click", () => authForm("login"));
+      $("#welcome-tour").addEventListener("click", () => {
+        tutorialIndex = 0;
+        drawTutorial();
+        $("#tutorial-backdrop").hidden = false;
+      });
+      $("#tutorial-skip").addEventListener("click", finishTutorial);
+      $("#tutorial-next").addEventListener("click", () => {
+        if (tutorialIndex === tutorialSteps.length - 1) finishTutorial();
+        else { tutorialIndex += 1; drawTutorial(); }
+      });
+      $("#tutorial-back").addEventListener("click", () => {
+        if (tutorialIndex > 0) { tutorialIndex -= 1; drawTutorial(); }
+      });
+      focusChannel?.addEventListener("message", event => {
+        if (event.data?.type === "request-state") drawTimer();
+        if (event.data?.type !== "command") return;
+        if (event.data.action === "toggle") startTimer();
+        if (event.data.action === "reset") resetTimer();
+        if (event.data.action === "mode" && ["pomodoro", "stopwatch", "timer"].includes(event.data.mode)) selectMode(event.data.mode);
+      });
+      document.addEventListener("submit", event => {
+        if (event.target.id !== "site-form") return;
+        event.preventDefault();
+        const input = new FormData(event.target).get("site");
+        const value = String(input).trim();
+        let host;
+        try { host = new URL(value.includes("://") ? value : `https://${value}`).hostname.toLowerCase().replace(/^www\./, ""); }
+        catch { showToast("Enter a website address such as example.com."); return; }
+        if (blockedSites.length >= 100) { showToast("The focus block list is limited to 100 websites."); return; }
+        if (!host || blockedSites.includes(host)) { showToast("That website is already on your block list."); return; }
+        blockedSites.push(host);
+        try { localStorage.setItem("meridian-focus-sites", JSON.stringify(blockedSites)); }
+        catch { blockedSites.pop(); showToast("The website reminder list couldn't be saved."); return; }
+        drawBlockedSites();
+        syncBlockingState(true);
+        event.target.reset();
+        showToast("Added. This site will be blocked in Meridian's Toddle window during focus sessions.");
+      });
+      $("#theme-button").addEventListener("click", () => {
+        const night = document.documentElement.dataset.theme !== "night";
+        document.documentElement.dataset.theme = night ? "night" : "light";
+        try { localStorage.setItem("meridian-theme", night ? "night" : "light"); } catch { /* Theme still works for this visit. */ }
+      });
+      $("#modal-backdrop").addEventListener("click", event => { if (event.target === $("#modal-backdrop") || event.target.closest("[data-close]")) closeModal(); });
+      document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
+      try { if (localStorage.getItem("meridian-theme") === "night") document.documentElement.dataset.theme = "night"; } catch { /* Default to the light theme. */ }
+      makeCalendar();
+      drawTasks();
+      drawTimer();
+      void initializeBackend().catch(error => {
+        showWelcome();
+        showToast(`Backend connection failed: ${error.message}`);
+      });
+    })();
+  </script>
+</body>
+</html>

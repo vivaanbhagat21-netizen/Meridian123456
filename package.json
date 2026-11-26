@@ -1,0 +1,53 @@
+{
+  "name": "meridian-student-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "desktop": "electron .",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg",
+    "check": "node --check server.mjs && node --check task-analysis.mjs && node --check desktop/main.mjs && node --check desktop/preload.cjs",
+    "test": "node --test"
+  },
+  "build": {
+    "appId": "app.meridian.student",
+    "productName": "Meridian",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "focus.html",
+      "blocked.html",
+      "server.mjs",
+      "task-analysis.mjs",
+      "desktop/**/*",
+      "node_modules/pdfjs-dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.education"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.2.108"
+  },
+  "devDependencies": {
+    "electron": "^45.3.3",
+    "electron-builder": "^26.0.12"
+  },
+  "overrides": {
+    "minimatch": "^11.0.9"
+  }
+}
