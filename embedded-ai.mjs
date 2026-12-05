@@ -1,6 +1,6 @@
 import path from "node:path";
 
-export const EMBEDDED_MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
+export const EMBEDDED_MODEL_ID = "onnx-community/Qwen2.5-1.5B-Instruct";
 
 let generatorPromise = null;
 
