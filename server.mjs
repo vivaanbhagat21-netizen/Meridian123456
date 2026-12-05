@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { analyzeTaskDocument, inferTaskMetadata } from "./task-analysis.mjs";
+import { EMBEDDED_MODEL_ID, runEmbeddedModel } from "./embedded-ai.mjs";
 
 const scrypt = promisify(scryptCallback);
 const directory = path.dirname(fileURLToPath(import.meta.url));
@@ -288,17 +289,33 @@ async function localAiConfiguration() {
     };
   }
   const model = status.models.find(name => /^(qwen\d*|llama|mistral|gemma|phi\d*|deepseek-r\d*)/i.test(name)) || status.models[0] || "";
-  return { model, error: model ? "" : status.error };
+  if (model) return { model, error: "", embedded: false };
+  return { model: EMBEDDED_MODEL_ID, error: "", embedded: true };
 }
 
 async function selectedLocalModel() {
   const configuration = await localAiConfiguration();
   if (!configuration.model) throw new HttpError(503, `Local AI isn't available. ${configuration.error} Start Ollama and install a model.`);
-  return configuration.model;
+  return configuration;
 }
 
 async function runLocalModel(prompt, emptyResultMessage, responseFormat = null, modelOptions = {}) {
-  const model = await selectedLocalModel();
+  const configuration = await selectedLocalModel();
+  if (configuration.embedded) {
+    try {
+      const text = await runEmbeddedModel(prompt, {
+        cacheDir: dataDirectory,
+        maxNewTokens: modelOptions.num_predict || 1024,
+        json: Boolean(responseFormat)
+      });
+      if (!text) throw new HttpError(502, emptyResultMessage);
+      return { text, model: configuration.model };
+    } catch (error) {
+      if (error instanceof HttpError) throw error;
+      throw new HttpError(503, `Embedded local AI failed: ${error.message}`);
+    }
+  }
+  const model = configuration.model;
   let response;
   try {
     response = await fetch(ollamaEndpoint(), {

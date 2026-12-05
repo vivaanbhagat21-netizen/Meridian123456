@@ -9,7 +9,7 @@
     "desktop": "electron .",
     "dist:win": "electron-builder --win nsis",
     "dist:mac": "electron-builder --mac dmg",
-    "check": "node --check server.mjs && node --check task-analysis.mjs && node --check desktop/main.mjs && node --check desktop/preload.cjs",
+    "check": "node --check server.mjs && node --check task-analysis.mjs && node --check embedded-ai.mjs && node --check desktop/main.mjs && node --check desktop/preload.cjs",
     "test": "node --test"
   },
   "build": {
@@ -24,6 +24,7 @@
       "blocked.html",
       "server.mjs",
       "task-analysis.mjs",
+      "embedded-ai.mjs",
       "desktop/**/*",
       "node_modules/pdfjs-dist/**/*",
       "package.json"
@@ -41,6 +42,7 @@
     }
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "pdfjs-dist": "^6.2.108"
   },
   "devDependencies": {
